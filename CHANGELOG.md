@@ -3,6 +3,8 @@
 - ADDED: Broadcast Corrections option 'Directory, raw' (key corrRawPath): received RTCM-SSR and IGS-SSR frames are saved unchanged, one file per stream, following the 'Interval' option
 - ADDED: scripts/ssr_text/ssr_text.py converts RTCM3 SSR files to plain text and back, bit for bit
 - ADDED: ssr_text.py 'bnc' command writes BNC ASCII correction files from RTCM3 SSR files, for post-processing PPP (PPP/corrFile)
+- ADDED: ssr_text.py 'bnc --format 2.12' writes the BNC 2.12 units (m/s instead of mm/s)
+- ADDED: Example_Configs/MADOCA_PPP compares BNC 2.13.7, BNC 2.12.18 and MADOCALIB
 
 ## 2.13.7 (2026-31-07)
 - ADDED: PPP-AR Algorithm description is now part of BNCs help contents

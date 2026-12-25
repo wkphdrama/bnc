@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Compare BNC and MADOCALIB PPP solutions of MIZU against the IGS weekly SINEX position.
+"""Compare PPP solutions of MIZU against the IGS weekly SINEX position.
 
 usage: python3 compare.py Output/bnc.log Input/madocalib_MIZU_20250401-0000.pp.pos
+       python3 compare.py [LABEL=]FILE ...      (BNC log files or RTKLIB .pos files)
 """
 import math
 import re
@@ -74,8 +75,33 @@ def converged(d, limit=0.10):
     return None
 
 
+def read_any(path):
+    with open(path) as f:
+        head = f.read(4096)
+    return read_pos(path) if head.lstrip().startswith("%") else read_bnc(path)
+
+
 def main():
-    bnc, mad = read_bnc(sys.argv[1]), read_pos(sys.argv[2])
+    args = sys.argv[1:]
+    if len(args) == 2 and "=" not in "".join(args):
+        return main_two(*args)
+    sols = []
+    for a in args:
+        label, _, path = a.rpartition("=")
+        sols.append((label or path, read_any(path)))
+    common = sorted(set.intersection(*(set(d) for _, d in sols)))
+    w = max(len(l) for l, _ in sols)
+    print(f"共同 epoch {len(common)} 筆（{common[0]}–{common[-1]}）")
+    print(f"{'':{w}}  {'全時段 RMS N/E/U (m)':>24}  {'後30分 RMS N/E/U (m)':>24}  {'水平<10cm起點':>12}")
+    late = [k for k in common if k >= "00:30:00"]
+    for label, d in sols:
+        a, b = rms(d, common), rms(d, late)
+        print(f"{label:{w}}  {a[0]:7.3f} {a[1]:7.3f} {a[2]:7.3f}   {b[0]:7.3f} {b[1]:7.3f} {b[2]:7.3f}   "
+              f"{converged({k: d[k] for k in common}) or '-':>12}")
+
+
+def main_two(bnc_path, pos_path):
+    bnc, mad = read_bnc(bnc_path), read_pos(pos_path)
     common = sorted(set(bnc) & set(mad))
     print(f"BNC 解 {len(bnc)} 筆, MADOCALIB 解 {len(mad)} 筆, 共同 {len(common)} 筆")
     for name, d in (("BNC", bnc), ("MADOCALIB", mad)):

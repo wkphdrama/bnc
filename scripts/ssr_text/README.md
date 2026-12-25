@@ -112,6 +112,10 @@ python3 ssr_text.py bnc madoca.rtcm3 -o madoca.ssr --ref 2025-04-01 --staid MADO
   - BNC「Directory, raw」產生的檔名含日期時間，可以省略。
   - 每則訊息取最接近目前參考時間的那一週（或那一天），再把參考時間往前推，所以長檔案跨週也沒問題。
 - `--staid`：寫在 epoch 行最後的掛載點名稱。預設取自檔名。
+- `--format`：讀檔的 BNC 版本，預設 `2.13`。
+  - 2.13 以後的軌道速率和時鐘一、二次項是 mm/s、mm/s²。
+  - `2.12` 用 m/s、m/s²，並略過沒有任何偏差的衛星，和 BNC 2.12 的寫檔函式相同。
+  - 版本選錯時，這些速率項會差 1000 倍。
 
 **換算規則**照 BNC 2.13.7 的 `RTCM3coDecoder::setEpochTime()`、`sendResults()` 和 `satObs.cpp` 的寫檔函式：
 - 時間：
@@ -119,7 +123,7 @@ python3 ssr_text.py bnc madoca.rtcm3 -o madoca.ssr --ref 2025-04-01 --staid MADO
   - GLONASS IGS-SSR 的週內秒是 UTC，加閏秒。
   - BDS 加 14 秒。
   - 輸出一律是 GPS 時間。
-- 軌道速率、時鐘的一次和二次項以 mm/s、mm/s² 寫出。
+- 軌道速率、時鐘的一次和二次項以 mm/s、mm/s² 寫出（`--format 2.12` 時為 m/s、m/s²）。
 - 時鐘只寫出 IOD 已知的衛星，IOD 取自先前收到的軌道或合併訊息。
 - 高頻時鐘（HR）加到該衛星最後一筆時鐘改正上。
 - 碼偏差與相位偏差用 BNC 的訊號代碼表。這張表是編譯 BNC 的 `codeTypeToRnxType()` 產生的，BNC 不認得的訊號一樣略過。

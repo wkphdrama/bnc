@@ -27,7 +27,10 @@
 | `Output/MIZU00JPN_20250910000_01D_01S.ppp.gz` | BNC 的詳細 PPP 記錄 |
 | `Output/bnc.log` | BNC 的逐 epoch 座標 |
 | `Output/compare.txt` | `compare.py` 的比較結果 |
-| `compare.py` | 把兩套解換算成相對 SINEX 座標的 N/E/U 誤差並統計 |
+| `compare.py` | 把各解換算成相對 SINEX 座標的 N/E/U 誤差並統計，可一次比較多個解 |
+| `MIZU_PPP_MADOCA_P3L3.bnc` | 同上，但改用無電離層組合 `P3&L3` |
+| `Output/*_P3L3.*`、`Output/compare_versions.txt` | BNC 2.13.7 與 2.12.18 的 `P3&L3` 結果和比較 |
+| `bnc212/` | 在 Qt 5 下編譯 BNC 2.12.18 的腳本和 patch |
 
 重新產生改正檔：
 
@@ -58,6 +61,59 @@ python3 ../../scripts/ssr_text/ssr_text.py bnc Input/MADOCA_2025091A.204_SSR.rtc
 水平誤差持續小於 10 cm 的起點：BNC 是 00:54:00，MADOCALIB 是 00:53:30。
 
 **高程偏差**：兩者都偏高約 0.25–0.45 m。觀測檔標頭沒有天線型號和天線高度，所以兩套軟體都沒做接收機天線改正，這很可能就是原因。
+
+## 與 BNC 2.12.18 比較
+
+另外用 BNC 2.12.18 跑了同一份資料。原始碼來自 [easynavtech/bnc-2.12.18-source](https://github.com/easynavtech/bnc-2.12.18-source)，是 BKG 原始碼 ZIP 的鏡像，Rev. 9505。
+
+2.12.18 的原始碼包沒有 `PPP/` 目錄，所以編出來的是舊版 PPP 引擎 `PPP_SSR_I`。這個引擎：
+- 只支援無電離層組合 `P3&L3`。
+- 會用碼偏差。
+- 不用相位偏差和 VTEC。
+
+所以 2.13.7 也用 `P3&L3` 跑了一次（`MIZU_PPP_MADOCA_P3L3.bnc`），兩個版本用同樣的設定比較。
+
+```bash
+python3 compare.py "BNC 2.13.7 Pi&Li=Output/bnc.log" "BNC 2.13.7 P3&L3=Output/bnc_2.13.7_P3L3.log" \
+    "BNC 2.12.18 P3&L3=Output/bnc_2.12.18_P3L3.log" "MADOCALIB=Input/madocalib_MIZU_20250401-0000.pp.pos"
+```
+
+相對 SINEX 座標的 RMS，共同 epoch 117 筆（`Output/compare_versions.txt`）：
+
+| | 全時段 N | E | U | 後 30 分鐘 N | E | U | 水平 <10 cm 起點 |
+|---|---|---|---|---|---|---|---|
+| BNC 2.13.7 `Pi&Li` | 0.212 | 0.127 | 0.420 | 0.066 | 0.101 | 0.348 | 00:54:00 |
+| BNC 2.13.7 `P3&L3` | 0.213 | 0.129 | 0.431 | 0.066 | 0.102 | 0.347 | 00:54:00 |
+| BNC 2.12.18 `P3&L3` | 1.190 | 0.622 | 0.768 | 0.023 | 0.202 | 0.497 | 00:57:30 |
+| MADOCALIB 2.0 L1+L2 IF | 0.154 | 0.217 | 0.453 | 0.079 | 0.132 | 0.401 | 00:53:30 |
+
+- **2.13.7 的兩種組合**：非組合和無電離層組合的結果幾乎一樣。
+- **2.12.18 起始誤差大**：第一個解北向偏了 5.6 m，2.13.7 只偏 1.2 m。2.12.18 的全時段誤差最大，收斂也最慢。
+- **2.12.18 後半段**：最後 30 分鐘北向最小，但東向和高程比 2.13.7 大。
+- **衛星天線**：2.12.18 的記錄裡，幾乎每顆衛星每個頻率都出現 `ANTEX: antenna ... not found`。它的衛星天線改正可能大多沒套用，但這點沒有進一步查證。兩個版本都有依 `SSRA` 檔名做 APC 處理，只是寫法不同。
+
+**改正檔格式**：2.12 的改正檔，軌道速率和時鐘一、二次項是 m/s、m/s²。2.13 以後改成 mm/s、mm/s²。
+- `ssr_text.py bnc` 可以用 `--format 2.12` 輸出 2.12 的單位。
+- MADOCA 這份資料的速率項全是 0，所以兩種格式的檔案內容相同，本例直接共用同一個改正檔。
+
+**在 Qt5 下編譯 2.12.18**：用 `bnc212/build_bnc212.sh WORKDIR BNC213_TREE`。
+
+```bash
+./bnc212/build_bnc212.sh /tmp/b212 /path/to/BNC_2.13_source
+```
+
+它會 clone 上述鏡像，然後做三件事：
+- 用 BNC 2.13 原始碼裡的 `qwt` 和 `qwtpolar` 取代 2.12.18 內附的 qwt 6.0，因為後者在 Qt 5 下編不過。
+- 套用 `bnc212/bnc-2.12.18-qt5.patch`。這是 Qt 4 到 Qt 5 的語法替換，例如：
+  - `toAscii` 改成 `toLatin1`
+  - `setResizeMode` 改成 `setSectionResizeMode`
+  - `QUrl::encodedPath` 改成 `path(QUrl::FullyEncoded)`
+  - 少數 qwt 6.1 的介面差異
+
+  PPP 的計算邏輯沒有更動。
+- 在 `src.pri` 加上 `QT += widgets printsupport concurrent`，並自動引入 `QtWidgets`。
+
+用這個腳本重新編譯再跑一次 PPP，結果和上表那次逐行相同。
 
 ## 注意
 

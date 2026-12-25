@@ -1,0 +1,1961 @@
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/PPP_SSR_I/pppFilter.cpp bnc212/BNC_2.12.18/src/PPP_SSR_I/pppFilter.cpp
+--- bnc212_clean/BNC_2.12.18/src/PPP_SSR_I/pppFilter.cpp	2026-12-25 10:41:11.997616933 +0000
++++ bnc212/BNC_2.12.18/src/PPP_SSR_I/pppFilter.cpp	2026-12-25 10:31:36.946996428 +0000
+@@ -738,7 +738,7 @@
+     else if (par->type == t_pppParam::AMB_L3) {
+       ++par->numEpo;
+       LOG << "\n" << _time.datestr() << "_" << _time.timestr(3)
+-          << " AMB " << par->prn.mid(0,3).toAscii().data() << " "
++          << " AMB " << par->prn.mid(0,3).toLatin1().data() << " "
+           << setw(10) << setprecision(3) << par->xx
+           << " +- " << setw(6) << setprecision(3)
+           << sqrt(_QQ(par->index,par->index))
+@@ -747,7 +747,7 @@
+     else if (par->type == t_pppParam::TROPO) {
+       double aprTrp = delay_saast(M_PI/2.0);
+       LOG << "\n" << _time.datestr() << "_" << _time.timestr(3)
+-          << " TRP     " << par->prn.mid(0,3).toAscii().data()
++          << " TRP     " << par->prn.mid(0,3).toLatin1().data()
+           << setw(7) << setprecision(3) << aprTrp << " "
+           << setw(6) << setprecision(3) << showpos << par->xx << noshowpos
+           << " +- " << setw(6) << setprecision(3)
+@@ -867,11 +867,11 @@
+ 
+   if      (iPhase == 1) {
+     if      (maxResGlo > ionFacGLO * OPT->_maxResL1) {
+-      LOG << "Outlier Phase " << prnGlo.mid(0,3).toAscii().data() << ' ' << maxResGlo << endl;
++      LOG << "Outlier Phase " << prnGlo.mid(0,3).toLatin1().data() << ' ' << maxResGlo << endl;
+       return prnGlo;
+     }
+     else if (maxResGPS > ionFacGPS * OPT->_maxResL1) {
+-      LOG << "Outlier Phase " << prnGPS.mid(0,3).toAscii().data() << ' ' << maxResGPS << endl;
++      LOG << "Outlier Phase " << prnGPS.mid(0,3).toLatin1().data() << ' ' << maxResGPS << endl;
+       return prnGPS;
+     }
+   }
+@@ -1095,7 +1095,7 @@
+                     useObs = OPT->ambLCs(satData->system()).size();
+     if (satData->obsIndex != 0 && useObs) {
+       str << _time.datestr() << "_" << _time.timestr(3)
+-          << " RES " << satData->prn.mid(0,3).toAscii().data()
++          << " RES " << satData->prn.mid(0,3).toLatin1().data()
+           << (iPhase ? "   L3 " : "   P3 ")
+           << setw(9) << setprecision(4) << vv(satData->obsIndex) << " "
+           /*
+@@ -1267,12 +1267,12 @@
+           if (_outlierGPS.size() > 0 || _outlierGlo.size() > 0) {
+             LOG << "Neglected PRNs: ";
+             if (!_outlierGPS.isEmpty()) {
+-              LOG << _outlierGPS.last().mid(0,3).toAscii().data() << ' ';
++              LOG << _outlierGPS.last().mid(0,3).toLatin1().data() << ' ';
+             }
+             QStringListIterator itGlo(_outlierGlo);
+             while (itGlo.hasNext()) {
+               QString prn = itGlo.next();
+-              LOG << prn.mid(0,3).toAscii().data() << ' ';
++              LOG << prn.mid(0,3).toLatin1().data() << ' ';
+             }
+             LOG << endl;
+           }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/PPP_SSR_I/pppFilter.h bnc212/BNC_2.12.18/src/PPP_SSR_I/pppFilter.h
+--- bnc212_clean/BNC_2.12.18/src/PPP_SSR_I/pppFilter.h	2026-12-25 10:41:11.997616933 +0000
++++ bnc212/BNC_2.12.18/src/PPP_SSR_I/pppFilter.h	2026-12-25 10:31:36.946820234 +0000
+@@ -97,7 +97,7 @@
+   double       lkA;
+   double       lkB;
+   unsigned     obsIndex;
+-  char system() const {return prn.toAscii()[0];}
++  char system() const {return prn.toLatin1()[0];}
+ };
+ 
+ class t_epoData {
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/RTCM/RTCM2Decoder.cpp bnc212/BNC_2.12.18/src/RTCM/RTCM2Decoder.cpp
+--- bnc212_clean/BNC_2.12.18/src/RTCM/RTCM2Decoder.cpp	2026-12-25 10:41:11.998115218 +0000
++++ bnc212/BNC_2.12.18/src/RTCM/RTCM2Decoder.cpp	2026-12-25 10:31:36.941440955 +0000
+@@ -421,7 +421,7 @@
+           ostream_iterator<string>(missingIODstr, "   "));
+ 
+       errmsg.push_back(
+-          "missing eph for " + string(prn.toAscii().data()) + " , IODs "
++          "missing eph for " + string(prn.toLatin1().data()) + " , IODs "
+               + missingIODstr.str());
+     }
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/RTCM3/RTCM3Decoder.cpp bnc212/BNC_2.12.18/src/RTCM3/RTCM3Decoder.cpp
+--- bnc212_clean/BNC_2.12.18/src/RTCM3/RTCM3Decoder.cpp	2026-12-25 10:41:11.998115218 +0000
++++ bnc212/BNC_2.12.18/src/RTCM3/RTCM3Decoder.cpp	2026-12-25 10:31:36.944375349 +0000
+@@ -883,7 +883,7 @@
+   }
+   else if ((type % 10) < 4) {
+     emit(newMessage(QString("%1: Block %2 contain partial data! Ignored!")
+-        .arg(_staID).arg(type).toAscii(), true));
++        .arg(_staID).arg(type).toLatin1(), true));
+   }
+   if (!syncf) {
+     decoded = true;
+@@ -1059,7 +1059,7 @@
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3) SQRT_A %4 m!")
+            .arg(_staID).arg(1019,4).arg(eph._prn.toString().c_str())
+-           .arg(eph._sqrt_A,10,'F',3).toAscii(), true));
++           .arg(eph._sqrt_A,10,'F',3).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1122,7 +1122,7 @@
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3): ALM = %4: missing data!")
+            .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str())
+-           .arg(eph._almanac_health_availablility_indicator).toAscii(), true));
++           .arg(eph._almanac_health_availablility_indicator).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1164,7 +1164,7 @@
+     if (eph._M_NT == 0.0) {
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3): NT = %4: missing data!")
+-           .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str()).arg(eph._M_NT,4).toAscii(), true));
++           .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str()).arg(eph._M_NT,4).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1174,7 +1174,7 @@
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3): ADD = %4: missing data!")
+            .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str())
+-           .arg(eph._additional_data_availability).toAscii(), true));
++           .arg(eph._additional_data_availability).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1195,7 +1195,7 @@
+     if (eph._xv.Rows(1,3).NormFrobenius() < 1.0) {
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3): zero position!")
+-           .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str()).toAscii(), true));
++           .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str()).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1205,7 +1205,7 @@
+     if (eph._xv.Rows(4,6).NormFrobenius() < 1.0) {
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3): zero velocity!")
+-           .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str()).toAscii(), true));
++           .arg(_staID).arg(1020,4).arg(eph._prn.toString().c_str()).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1258,7 +1258,7 @@
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3) SQRT_A %4 m!")
+            .arg(_staID).arg(1044,4).arg(eph._prn.toString().c_str())
+-           .arg(eph._sqrt_A,10,'F',3).toAscii(), true));
++           .arg(eph._sqrt_A,10,'F',3).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1376,7 +1376,7 @@
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3) SQRT_A %4 m!")
+            .arg(_staID).arg(1041,4).arg(eph._prn.toString().c_str())
+-           .arg(eph._sqrt_A,10,'F',3).toAscii(), true));
++           .arg(eph._sqrt_A,10,'F',3).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1426,7 +1426,7 @@
+     if (pos.NormFrobenius() < 1.0) {
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3): zero position!")
+-           .arg(_staID).arg(1043,4).arg(eph._prn.toString().c_str()).toAscii(), true));
++           .arg(_staID).arg(1043,4).arg(eph._prn.toString().c_str()).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1512,7 +1512,7 @@
+ #ifdef BNC_DEBUG_BCEP
+         emit(newMessage(QString("%1: Block %2 (%3) SHS E5b %4 E1B %5: inconsistent health!")
+              .arg(_staID).arg(1046,4).arg(eph._prn.toString().c_str())
+-             .arg(eph._E5bHS).arg(eph._E1_bHS).toAscii(), true));
++             .arg(eph._E5bHS).arg(eph._E1_bHS).toLatin1(), true));
+ #endif
+         return false;
+       }
+@@ -1521,7 +1521,7 @@
+ #ifdef BNC_DEBUG_BCEP
+         emit(newMessage(QString("%1: Block %2 (%3) BGD_15a = %4 BGD_15b = %5: inconsistent BGD!")
+              .arg(_staID).arg(1046,4).arg(eph._prn.toString().c_str())
+-             .arg(eph._BGD_1_5A,10,'E',3).arg(eph._BGD_1_5B,10,'E',3).toAscii(), true));
++             .arg(eph._BGD_1_5A,10,'E',3).arg(eph._BGD_1_5B,10,'E',3).toLatin1(), true));
+ #endif
+         return false;
+       }
+@@ -1598,7 +1598,7 @@
+ #ifdef BNC_DEBUG_BCEP
+       emit(newMessage(QString("%1: Block %2 (%3) SQRT_A %4 m!")
+            .arg(_staID).arg(1042,4).arg(eph._prn.toString().c_str())
+-           .arg(eph._sqrt_A,10,'F',3).toAscii(), true));
++           .arg(eph._sqrt_A,10,'F',3).toLatin1(), true));
+ #endif
+       return false;
+     }
+@@ -1752,7 +1752,7 @@
+           case 1001:
+           case 1003:
+             emit(newMessage(QString("%1: Block %2 contain partial data! Ignored!")
+-                 .arg(_staID).arg(id).toAscii(), true));
++                 .arg(_staID).arg(id).toLatin1(), true));
+             break; /* no use decoding partial data ATM, remove break when data can be used */
+           case 1002:
+           case 1004:
+@@ -1762,7 +1762,7 @@
+           case 1009:
+           case 1011:
+             emit(newMessage(QString("%1: Block %2 contain partial data! Ignored!")
+-                 .arg(_staID).arg(id).toAscii(), true));
++                 .arg(_staID).arg(id).toLatin1(), true));
+             break; /* no use decoding partial data ATM, remove break when data can be used */
+           case 1010:
+           case 1012:
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/RTCM3/RTCM3coDecoder.cpp bnc212/BNC_2.12.18/src/RTCM3/RTCM3coDecoder.cpp
+--- bnc212_clean/BNC_2.12.18/src/RTCM3/RTCM3coDecoder.cpp	2026-12-25 10:41:11.998523369 +0000
++++ bnc212/BNC_2.12.18/src/RTCM3/RTCM3coDecoder.cpp	2026-12-25 10:31:36.943968445 +0000
+@@ -148,10 +148,10 @@
+ 
+     delete _out;
+     if ( Qt::CheckState(settings.value("rnxAppend").toInt()) == Qt::Checked) {
+-      _out = new ofstream( _fileName.toAscii().data(), ios_base::out | ios_base::app );
++      _out = new ofstream( _fileName.toLatin1().data(), ios_base::out | ios_base::app );
+     }
+     else {
+-      _out = new ofstream( _fileName.toAscii().data() );
++      _out = new ofstream( _fileName.toLatin1().data() );
+     }
+   }
+ }
+@@ -563,7 +563,7 @@
+   }
+ 
+   if (alreadySet && different) {
+-    emit newMessage("RTCM3coDecoder: Provider Changed: " + _staID.toAscii(), true);
++    emit newMessage("RTCM3coDecoder: Provider Changed: " + _staID.toLatin1(), true);
+     emit providerIDChanged(_staID);
+   }
+ }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncantex.cpp bnc212/BNC_2.12.18/src/bncantex.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncantex.cpp	2026-12-25 10:41:11.998742663 +0000
++++ bnc212/BNC_2.12.18/src/bncantex.cpp	2026-12-25 10:31:36.945153071 +0000
+@@ -74,7 +74,7 @@
+   while (itAnt.hasNext()) {
+     itAnt.next();
+     t_antMap* map = itAnt.value();
+-    cout << map->antName.toAscii().data() << endl;
++    cout << map->antName.toLatin1().data() << endl;
+     cout << "    " << map->zen1 << " " << map->zen2 << " " << map->dZen << endl;
+     QMapIterator<t_frequency::type, t_frqMap*> itFrq(map->frqMap);
+     while (itFrq.hasNext()) {
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bnccaster.cpp bnc212/BNC_2.12.18/src/bnccaster.cpp
+--- bnc212_clean/BNC_2.12.18/src/bnccaster.cpp	2026-12-25 10:41:11.998742663 +0000
++++ bnc212/BNC_2.12.18/src/bnccaster.cpp	2026-12-25 10:31:36.943281014 +0000
+@@ -214,7 +214,7 @@
+           		   .arg(staID.data())
+           		   .arg(string(obs._time).c_str())
+           		   .arg(obs._prn.toString().c_str())
+-        		   .toAscii(), true) );
++        		   .toLatin1(), true) );
+         }
+       }
+       continue;
+@@ -238,13 +238,13 @@
+ void bncCaster::slotNewConnection() {
+   _sockets->push_back( _server->nextPendingConnection() );
+   emit( newMessage(QString("New client connection on sync port: # %1")
+-                   .arg(_sockets->size()).toAscii(), true) );
++                   .arg(_sockets->size()).toLatin1(), true) );
+ }
+ 
+ void bncCaster::slotNewUConnection() {
+   _uSockets->push_back( _uServer->nextPendingConnection() );
+   emit( newMessage(QString("New client connection on usync port: # %1")
+-                   .arg(_uSockets->size()).toAscii(), true) );
++                   .arg(_uSockets->size()).toLatin1(), true) );
+ }
+ 
+ // Add New Thread
+@@ -292,7 +292,7 @@
+ 
+   _staIDs.removeAll(staID);
+   emit( newMessage(
+-           QString("Decoding %1 stream(s)").arg(_staIDs.size()).toAscii(), true) );
++           QString("Decoding %1 stream(s)").arg(_staIDs.size()).toLatin1(), true) );
+   if (_staIDs.size() == 0) {
+     emit(newMessage("bncCaster: Last get thread terminated", true));
+     emit getThreadsFinished();
+@@ -413,11 +413,11 @@
+     // New bncGetThread
+     // ----------------
+     if (!existFlg) {
+-      QByteArray format    = hlp[1].toAscii();
+-      QByteArray latitude  = hlp[3].toAscii();
+-      QByteArray longitude = hlp[4].toAscii();
+-      QByteArray nmea      = hlp[5].toAscii();
+-      QByteArray ntripVersion = hlp[6].toAscii();
++      QByteArray format    = hlp[1].toLatin1();
++      QByteArray latitude  = hlp[3].toLatin1();
++      QByteArray longitude = hlp[4].toLatin1();
++      QByteArray nmea      = hlp[5].toLatin1();
++      QByteArray ntripVersion = hlp[6].toLatin1();
+ 
+       bncGetThread* getThread = new bncGetThread(url, format, latitude,
+                                         longitude, nmea, ntripVersion);
+@@ -457,7 +457,7 @@
+   emit( newMessage(QString("Configuration read: "
+                            + BNC_CORE->confFileName()
+                            + ", %1 stream(s)")
+-                            .arg(_threads.count()).toAscii(), true) );
++                            .arg(_threads.count()).toLatin1(), true) );
+ 
+   // (Re-) Start the configuration timer
+   // -----------------------------------
+@@ -562,7 +562,7 @@
+ void bncCaster::slotNewMiscConnection() {
+   _miscSockets->push_back( _miscServer->nextPendingConnection() );
+   emit( newMessage(QString("New client connection on Miscellaneous Output Port: # %1")
+-                   .arg(_miscSockets->size()).toAscii(), true) );
++                   .arg(_miscSockets->size()).toLatin1(), true) );
+ }
+ 
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncclockrinex.cpp bnc212/BNC_2.12.18/src/bncclockrinex.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncclockrinex.cpp	2026-12-25 10:41:11.998742663 +0000
++++ bnc212/BNC_2.12.18/src/bncclockrinex.cpp	2026-12-25 10:31:36.943576643 +0000
+@@ -89,8 +89,8 @@
+ 
+   _out << "     3.00           C                                       "  << "RINEX VERSION / TYPE" << endl;
+  ;
+-  _out << QString("BNC v%1").arg(BNCVERSION).leftJustified(40, ' ', true).toAscii().data()
+-       << datTim.toString("yyyyMMdd hhmmss").leftJustified(20, ' ', true).toAscii().data()
++  _out << QString("BNC v%1").arg(BNCVERSION).leftJustified(40, ' ', true).toLatin1().data()
++       << datTim.toString("yyyyMMdd hhmmss").leftJustified(20, ' ', true).toLatin1().data()
+        << "PGM / RUN BY / DATE" << endl;
+ 
+   _out << "     1    AS                                                "
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bnccore.cpp bnc212/BNC_2.12.18/src/bnccore.cpp
+--- bnc212_clean/BNC_2.12.18/src/bnccore.cpp	2026-12-25 10:41:11.998742663 +0000
++++ bnc212/BNC_2.12.18/src/bnccore.cpp	2026-12-25 10:32:57.480356742 +0000
+@@ -169,7 +169,7 @@
+     if ( !logFileName.isEmpty() ) {
+       expandEnvVar(logFileName);
+       _logFile = new QFile(logFileName + "_" +
+-                          currDate.toString("yyMMdd").toAscii().data());
++                          currDate.toString("yyMMdd").toLatin1().data());
+       _fileDate = currDate;
+       if ( Qt::CheckState(settings.value("rnxAppend").toInt()) == Qt::Checked) {
+         _logFile->open(QIODevice::WriteOnly | QIODevice::Append);
+@@ -188,7 +188,7 @@
+       *_logStream << endl;
+       msgLocal = msg.mid(1);
+     }
+-    *_logStream << currentDateAndTimeGPS().toString("yy-MM-dd hh:mm:ss ").toAscii().data();
++    *_logStream << currentDateAndTimeGPS().toString("yy-MM-dd hh:mm:ss ").toLatin1().data();
+     *_logStream << msgLocal.data() << endl;
+     _logStream->flush();
+     _logFile->flush();
+@@ -204,19 +204,19 @@
+   if      (eph->checkState() == t_eph::bad) {
+     messagePrivate(QString("%1: WRONG EPHEMERIS: %2")
+                    .arg(eph->receptStaID())
+-                   .arg(eph->rinexDateStr(eph->TOC(), eph->prn(), 3.0)).toAscii());
++                   .arg(eph->rinexDateStr(eph->TOC(), eph->prn(), 3.0)).toLatin1());
+     return failure;
+   }
+   else if (eph->checkState() == t_eph::outdated) {
+     messagePrivate(QString("%1: OUTDATED EPHEMERIS: %2")
+                    .arg(eph->receptStaID())
+-                   .arg(eph->rinexDateStr(eph->TOC(), eph->prn(), 3.0)).toAscii());
++                   .arg(eph->rinexDateStr(eph->TOC(), eph->prn(), 3.0)).toLatin1());
+     return failure;
+   }
+   else if (eph->checkState() == t_eph::unhealthy) {
+     messagePrivate(QString("%1: UNHEALTHY EPHEMERIS: %2")
+                    .arg(eph->receptStaID())
+-                   .arg(eph->rinexDateStr(eph->TOC(), eph->prn(), 3.0)).toAscii());
++                   .arg(eph->rinexDateStr(eph->TOC(), eph->prn(), 3.0)).toLatin1());
+   }
+ #endif
+   printEphHeader();
+@@ -279,8 +279,8 @@
+     QUrl url(hlp[0]);
+     QString decoder = hlp[1];
+     comments.append("Source: " + decoder +
+-                    " " + url.encodedHost() +
+-                    "/" + url.path().mid(1).toAscii());
++                    " " + url.host(QUrl::FullyEncoded).toLatin1() +
++                    "/" + url.path().mid(1).toLatin1());
+   }
+ 
+   // Initialization
+@@ -396,9 +396,9 @@
+         *_ephStreamGPS << line;
+ 
+         QString hlp = currentDateAndTimeGPS().toString("yyyyMMdd hhmmss UTC").leftJustified(20, ' ', true);
+-        *_ephStreamGPS << _pgmName.toAscii().data()
+-                       << _userName.toAscii().data()
+-                       << hlp.toAscii().data()
++        *_ephStreamGPS << _pgmName.toLatin1().data()
++                       << _userName.toLatin1().data()
++                       << hlp.toLatin1().data()
+                        << "PGM / RUN BY / DATE" << endl;
+ 
+         QStringListIterator it(comments);
+@@ -423,9 +423,9 @@
+         *_ephStreamGPS << line;
+ 
+         QString hlp = currentDateAndTimeGPS().date().toString("dd-MMM-yyyy").leftJustified(20, ' ', true);
+-        *_ephStreamGPS << _pgmName.toAscii().data()
+-                       << _userName.toAscii().data()
+-                       << hlp.toAscii().data()
++        *_ephStreamGPS << _pgmName.toLatin1().data()
++                       << _userName.toLatin1().data()
++                       << hlp.toLatin1().data()
+                        << "PGM / RUN BY / DATE" << endl;
+ 
+         QStringListIterator it(comments);
+@@ -445,9 +445,9 @@
+         *_ephStreamGlonass << line;
+ 
+         QString hlp = currentDateAndTimeGPS().date().toString("dd-MMM-yyyy").leftJustified(20, ' ', true);
+-        *_ephStreamGlonass << _pgmName.toAscii().data()
+-                           << _userName.toAscii().data()
+-                           << hlp.toAscii().data()
++        *_ephStreamGlonass << _pgmName.toLatin1().data()
++                           << _userName.toLatin1().data()
++                           << hlp.toLatin1().data()
+                            << "PGM / RUN BY / DATE" << endl;
+ 
+         QStringListIterator it(comments);
+@@ -491,10 +491,10 @@
+   // ----------------
+   if (printFile && stream) {
+     if (_rinexVers == 2) {
+-      *stream << strV2.toAscii();
++      *stream << strV2.toLatin1();
+     }
+     else {
+-      *stream << strV3.toAscii();
++      *stream << strV3.toLatin1();
+     }
+     stream->flush();
+   }
+@@ -506,7 +506,7 @@
+     while (is.hasNext()) {
+       QTcpSocket* sock = is.next();
+       if (sock->state() == QAbstractSocket::ConnectedState) {
+-        if (sock->write(strV3.toAscii()) == -1) {
++        if (sock->write(strV3.toLatin1()) == -1) {
+           delete sock;
+           is.remove();
+         }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncfigure.cpp bnc212/BNC_2.12.18/src/bncfigure.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncfigure.cpp	2026-12-25 10:41:11.998742663 +0000
++++ bnc212/BNC_2.12.18/src/bncfigure.cpp	2026-12-25 10:31:36.947417533 +0000
+@@ -88,7 +88,7 @@
+     QStringList hlp   = it.next().split(" ");
+     if (hlp.size() <= 1) continue;
+     QUrl        url(hlp[0]);
+-    QByteArray  staID = url.path().mid(1).toAscii();
++    QByteArray  staID = url.path().mid(1).toLatin1();
+     _bytes[staID] = new sumAndMean();
+   }
+ }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncfigurelate.cpp bnc212/BNC_2.12.18/src/bncfigurelate.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncfigurelate.cpp	2026-12-25 10:41:11.998742663 +0000
++++ bnc212/BNC_2.12.18/src/bncfigurelate.cpp	2026-12-25 10:31:36.946674255 +0000
+@@ -75,7 +75,7 @@
+     QStringList hlp   = it.next().split(" ");
+     if (hlp.size() <= 1) continue;
+     QUrl        url(hlp[0]);
+-    QByteArray  staID = url.path().mid(1).toAscii();
++    QByteArray  staID = url.path().mid(1).toLatin1();
+     _latency[staID] = 0.0;
+   }
+ }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncgetthread.cpp bnc212/BNC_2.12.18/src/bncgetthread.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncgetthread.cpp	2026-12-25 10:41:11.998742663 +0000
++++ bnc212/BNC_2.12.18/src/bncgetthread.cpp	2026-12-25 10:31:36.942736138 +0000
+@@ -90,7 +90,7 @@
+     const QByteArray& nmea, const QByteArray& ntripVersion) {
+   _rawFile = 0;
+   _mountPoint = mountPoint;
+-  _staID = mountPoint.path().mid(1).toAscii();
++  _staID = mountPoint.path().mid(1).toLatin1();
+   _format = format;
+   _latitude = latitude;
+   _longitude = longitude;
+@@ -140,7 +140,7 @@
+     if (hlp.size() < 10) {
+       continue;
+     }
+-    QByteArray mp = hlp[0].toAscii();
++    QByteArray mp = hlp[0].toLatin1();
+     if (_staID == mp) {
+       nmeaPort = hlp[9].toInt();
+     }
+@@ -281,7 +281,7 @@
+       if (hlp.isEmpty()) {
+         hlp = "0.0";
+       }
+-      QByteArray _serialHeightNMEA = hlp.toAscii();
++      QByteArray _serialHeightNMEA = hlp.toLatin1();
+       _manualNMEAString = ggaString(_latitude, _longitude, _serialHeightNMEA,
+           nmeaMode);
+     }
+@@ -616,7 +616,7 @@
+           if (wrongObservationEpoch) {
+             QString prn(obs._prn.toString().c_str());
+             emit(newMessage(
+-                _staID + " (" + prn.toAscii() + ")"
++                _staID + " (" + prn.toLatin1() + ")"
+                     + ": Wrong observation epoch(s)", false));
+             continue;
+           }
+@@ -784,7 +784,7 @@
+       // ------------------
+       for (int ii = 0; ii < decoder()->_typeList.size(); ii++) {
+         QString type = QString("%1 ").arg(decoder()->_typeList[ii]);
+-        emit(newMessage(_staID + ": Received message type " + type.toAscii(),
++        emit(newMessage(_staID + ": Received message type " + type.toLatin1(),
+             true));
+       }
+ 
+@@ -857,7 +857,7 @@
+           for (int iType = 0; iType < rnxTypes.size(); iType++) {
+             str << " " << rnxTypes[iType];
+           }
+-          emit(newMessage(_staID + ": Observation Types: " + msg.toAscii(),
++          emit(newMessage(_staID + ": Observation Types: " + msg.toLatin1(),
+               true));
+         }
+       }
+@@ -866,7 +866,7 @@
+       // -------------------------
+       for (int ii = 0; ii < decoder()->_antType.size(); ii++) {
+         QString ant1 = QString("%1 ").arg(decoder()->_antType[ii]);
+-        emit(newMessage(_staID + ": Antenna descriptor " + ant1.toAscii(), true));
++        emit(newMessage(_staID + ": Antenna descriptor " + ant1.toLatin1(), true));
+       }
+ 
+       // RTCM Antenna Coordinates
+@@ -880,18 +880,18 @@
+         }
+         QByteArray ant1, ant2, ant3;
+         ant1 =
+-            QString("%1 ").arg(decoder()->_antList[ii].xx, 0, 'f', 4).toAscii();
++            QString("%1 ").arg(decoder()->_antList[ii].xx, 0, 'f', 4).toLatin1();
+         ant2 =
+-            QString("%1 ").arg(decoder()->_antList[ii].yy, 0, 'f', 4).toAscii();
++            QString("%1 ").arg(decoder()->_antList[ii].yy, 0, 'f', 4).toLatin1();
+         ant3 =
+-            QString("%1 ").arg(decoder()->_antList[ii].zz, 0, 'f', 4).toAscii();
++            QString("%1 ").arg(decoder()->_antList[ii].zz, 0, 'f', 4).toLatin1();
+         emit(newMessage(_staID + ": " + antT + " (ITRF) X " + ant1 + "m", true));
+         emit(newMessage(_staID + ": " + antT + " (ITRF) Y " + ant2 + "m", true));
+         emit(newMessage(_staID + ": " + antT + " (ITRF) Z " + ant3 + "m", true));
+         double hh = 0.0;
+         if (decoder()->_antList[ii].height_f) {
+           hh = decoder()->_antList[ii].height;
+-          QByteArray ant4 = QString("%1 ").arg(hh, 0, 'f', 4).toAscii();
++          QByteArray ant4 = QString("%1 ").arg(hh, 0, 'f', 4).toLatin1();
+           emit(newMessage(
+               _staID + ": Antenna height above marker " + ant4 + "m", true));
+         }
+@@ -919,7 +919,7 @@
+         if (!allFound) {
+           _gloSlots.sort();
+           emit(newMessage(
+-              _staID + ": GLONASS Slot:Freq " + _gloSlots.join(" ").toAscii(),
++              _staID + ": GLONASS Slot:Freq " + _gloSlots.join(" ").toLatin1(),
+               true));
+         }
+       }
+@@ -1001,7 +1001,7 @@
+ void bncGetThread::slotNewNMEAConnection() {
+   _nmeaSockets->push_back(_nmeaServer->nextPendingConnection());
+   emit(newMessage(
+-      QString("New PPP client on port: # %1").arg(_nmeaSockets->size()).toAscii(),
++      QString("New PPP client on port: # %1").arg(_nmeaSockets->size()).toLatin1(),
+       true));
+ }
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncmap_svg.cpp bnc212/BNC_2.12.18/src/bncmap_svg.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncmap_svg.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncmap_svg.cpp	2026-12-25 10:32:57.476092495 +0000
+@@ -246,7 +246,7 @@
+   else {
+     QwtPlotRenderer renderer;
+     renderer.setDiscardFlag(QwtPlotRenderer::DiscardBackground, false);
+-    renderer.setLayoutFlag(QwtPlotRenderer::KeepFrames, true);
++    //renderer.setLayoutFlag(QwtPlotRenderer::KeepFrames, true);  // not in qwt 6.1
+     renderer.renderTo(_mapPlot, printer);
+   }
+ }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncnetqueryrtp.cpp bnc212/BNC_2.12.18/src/bncnetqueryrtp.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncnetqueryrtp.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncnetqueryrtp.cpp	2026-12-25 10:32:57.479850334 +0000
+@@ -47,7 +47,7 @@
+   _status = finished;
+   if (_socket) {
+     QByteArray reqStr = "TEARDOWN " + _url.toEncoded() + " RTSP/1.0\r\n"
+-                      + "CSeq: " + QString("%1").arg(++_CSeq).toAscii() + "\r\n"
++                      + "CSeq: " + QString("%1").arg(++_CSeq).toLatin1() + "\r\n"
+                       + "Session: " + _session + "\r\n"
+                       + "\r\n";
+     _socket->write(reqStr, reqStr.length());
+@@ -59,7 +59,7 @@
+ void bncNetQueryRtp::slotKeepAlive() {
+   if (_socket) {
+     QByteArray reqStr = "GET_PARAMETER " + _url.toEncoded() + " RTSP/1.0\r\n"
+-                      + "CSeq: " + QString("%1").arg(++_CSeq).toAscii() + "\r\n"
++                      + "CSeq: " + QString("%1").arg(++_CSeq).toLatin1() + "\r\n"
+                       + "Session: " + _session + "\r\n"
+                       + "\r\n";
+     _socket->write(reqStr, reqStr.length());
+@@ -125,13 +125,13 @@
+   // Send Request 1
+   // --------------
+   if (_socket->waitForConnected(timeOut)) {
+-    QString uName = QUrl::fromPercentEncoding(_url.userName().toAscii());
+-    QString passW = QUrl::fromPercentEncoding(_url.password().toAscii());
++    QString uName = QUrl::fromPercentEncoding(_url.userName().toLatin1());
++    QString passW = QUrl::fromPercentEncoding(_url.password().toLatin1());
+     QByteArray userAndPwd;
+     
+     if(!uName.isEmpty() || !passW.isEmpty()) {
+-      userAndPwd = "Authorization: Basic " + (uName.toAscii() + ":" +
+-      passW.toAscii()).toBase64() + "\r\n";
++      userAndPwd = "Authorization: Basic " + (uName.toLatin1() + ":" +
++      passW.toLatin1()).toBase64() + "\r\n";
+     }
+ 
+     // Setup the RTSP Connection
+@@ -140,11 +140,11 @@
+     _udpSocket = new QUdpSocket();
+     _udpSocket->bind(0);
+     connect(_udpSocket, SIGNAL(readyRead()), _eventLoop, SLOT(quit()));
+-    QByteArray clientPort = QString("%1").arg(_udpSocket->localPort()).toAscii();
++    QByteArray clientPort = QString("%1").arg(_udpSocket->localPort()).toLatin1();
+ 
+     QByteArray reqStr;
+     reqStr = "SETUP " + _url.toEncoded() + " RTSP/1.0\r\n"
+-           + "CSeq: " + QString("%1").arg(++_CSeq).toAscii() + "\r\n"
++           + "CSeq: " + QString("%1").arg(++_CSeq).toLatin1() + "\r\n"
+            + "Ntrip-Version: Ntrip/2.0\r\n"
+            + "Ntrip-Component: Ntripclient\r\n"
+            + "User-Agent: NTRIP BNC/" BNCVERSION " (" BNC_OS ")\r\n"
+@@ -166,11 +166,11 @@
+         QString line = in.readLine();
+         while (!line.isEmpty()) {
+           if (line.indexOf("Session:") == 0) {
+-            _session = line.mid(9).toAscii();
++            _session = line.mid(9).toLatin1();
+           }
+           int iSrv = line.indexOf("server_port=");
+           if (iSrv != -1) {
+-            serverPort = line.mid(iSrv+12).toAscii();
++            serverPort = line.mid(iSrv+12).toLatin1();
+           }
+           line = in.readLine();
+         }
+@@ -202,7 +202,7 @@
+           }
+ 
+           reqStr = "PLAY " + _url.toEncoded() + " RTSP/1.0\r\n"
+-                 + "CSeq: " + QString("%1").arg(++_CSeq).toAscii() + "\r\n"
++                 + "CSeq: " + QString("%1").arg(++_CSeq).toLatin1() + "\r\n"
+                  + "Session: " + _session + "\r\n"
+                  + "\r\n";
+           _socket->write(reqStr, reqStr.length());
+@@ -215,7 +215,7 @@
+               line = in.readLine();
+               while (!line.isEmpty()) {
+                 if (line.indexOf("200 OK") != -1) {
+-                  emit newMessage(_url.encodedPath().replace(0,1,"")
++                  emit newMessage(_url.path(QUrl::FullyEncoded).toLatin1().replace(0,1,"")
+                             + ": UDP connection established", true);
+                   slotKeepAlive();
+                   return;
+@@ -232,7 +232,7 @@
+   delete _socket;
+   _socket = 0;
+   _status = error;
+-  emit newMessage(_url.encodedPath().replace(0,1,"")
++  emit newMessage(_url.path(QUrl::FullyEncoded).toLatin1().replace(0,1,"")
+                   + ": NetQuery, waiting for connect", true);
+ }
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncnetquerys.cpp bnc212/BNC_2.12.18/src/bncnetquerys.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncnetquerys.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncnetquerys.cpp	2026-12-25 10:31:36.947976808 +0000
+@@ -78,7 +78,7 @@
+ 
+   QString hlp;
+   QStringList hlpL;
+-  hlp = _url.host().toAscii().replace("-"," ");
++  hlp = _url.host().toLatin1().replace("-"," ");
+   hlpL = hlp.split(" ");
+ 
+   // Serial Port
+@@ -190,7 +190,7 @@
+     delete _serialPort;
+     _serialPort = 0;
+     _status = error;
+-    emit newMessage(_url.path().toAscii().replace(0,1,"") + ": Cannot open serial port " + _portString.toAscii(), true);
++    emit newMessage(_url.path().toLatin1().replace(0,1,"") + ": Cannot open serial port " + _portString.toLatin1(), true);
+     return;
+   }
+ }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncnetqueryudp.cpp bnc212/BNC_2.12.18/src/bncnetqueryudp.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncnetqueryudp.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncnetqueryudp.cpp	2026-12-25 10:31:36.952749084 +0000
+@@ -123,17 +123,17 @@
+ 
+     // Send Request
+     // ------------
+-    QString uName = QUrl::fromPercentEncoding(_url.userName().toAscii());
+-    QString passW = QUrl::fromPercentEncoding(_url.password().toAscii());
++    QString uName = QUrl::fromPercentEncoding(_url.userName().toLatin1());
++    QString passW = QUrl::fromPercentEncoding(_url.password().toLatin1());
+     QByteArray userAndPwd;
+     
+     if(!uName.isEmpty() || !passW.isEmpty()) {
+-      userAndPwd = "Authorization: Basic " + (uName.toAscii() + ":" +
+-      passW.toAscii()).toBase64() + "\r\n";
++      userAndPwd = "Authorization: Basic " + (uName.toLatin1() + ":" +
++      passW.toLatin1()).toBase64() + "\r\n";
+     }
+     
+-    QByteArray reqStr = "GET " + _url.path().toAscii() + " HTTP/1.1\r\n"
+-                      + "Host: " + _url.host().toAscii() + "\r\n"
++    QByteArray reqStr = "GET " + _url.path().toLatin1() + " HTTP/1.1\r\n"
++                      + "Host: " + _url.host().toLatin1() + "\r\n"
+                       + "Ntrip-Version: Ntrip/2.0\r\n"
+                       + "User-Agent: NTRIP BNC/" BNCVERSION " (" BNC_OS ")\r\n";
+     if (!gga.isEmpty()) {
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncnetqueryv0.cpp bnc212/BNC_2.12.18/src/bncnetqueryv0.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncnetqueryv0.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncnetqueryv0.cpp	2026-12-25 10:31:36.948134697 +0000
+@@ -66,7 +66,7 @@
+         delete _socket;
+         _socket = 0;
+         _status = error;
+-        emit newMessage(_url.path().toAscii() + " read timeout", true);
++        emit newMessage(_url.path().toLatin1() + " read timeout", true);
+         return;
+       }
+     }
+@@ -101,7 +101,7 @@
+     delete _socket; 
+     _socket = 0;
+     _status = error;
+-      emit(newMessage(_url.path().toAscii().replace(0,1,"")
++      emit(newMessage(_url.path().toLatin1().replace(0,1,"")
+                       + ": Connect timeout, reconnecting", true));
+     return;
+   }
+@@ -114,7 +114,7 @@
+       delete _socket;
+       _socket = 0;
+       _status = error;
+-      emit newMessage(_url.path().toAscii().replace(0,1,"")
++      emit newMessage(_url.path().toLatin1().replace(0,1,"")
+                       + ": Read timeout", true);
+       return;
+     }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncnetqueryv1.cpp bnc212/BNC_2.12.18/src/bncnetqueryv1.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncnetqueryv1.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncnetqueryv1.cpp	2026-12-25 10:31:36.942458034 +0000
+@@ -90,8 +90,8 @@
+         delete _socket;
+         _socket = 0;
+         _status = error;
+-        emit newMessage(_url.path().toAscii().replace(0,1,"")
+-                        + ": " + errStr.toAscii(), true);
++        emit newMessage(_url.path().toLatin1().replace(0,1,"")
++                        + ": " + errStr.toLatin1(), true);
+         return;
+       }
+     }
+@@ -156,7 +156,7 @@
+      delete _socket;
+      _socket = 0;
+      _status = error;
+-     emit newMessage(_url.path().toAscii().replace(0,1,"")
++     emit newMessage(_url.path().toLatin1().replace(0,1,"")
+                      + ": Write timeout", true);
+      return;
+    }
+@@ -207,26 +207,26 @@
+ 
+   // Send Request
+   // ------------
+-  QString uName = QUrl::fromPercentEncoding(_url.userName().toAscii());
+-  QString passW = QUrl::fromPercentEncoding(_url.password().toAscii());
++  QString uName = QUrl::fromPercentEncoding(_url.userName().toLatin1());
++  QString passW = QUrl::fromPercentEncoding(_url.password().toLatin1());
+   QByteArray userAndPwd;
+ 
+   if(!uName.isEmpty() || !passW.isEmpty()) {
+-    userAndPwd = "Authorization: Basic " + (uName.toAscii() + ":" +
+-    passW.toAscii()).toBase64() + "\r\n";
++    userAndPwd = "Authorization: Basic " + (uName.toLatin1() + ":" +
++    passW.toLatin1()).toBase64() + "\r\n";
+   }
+ 
+   QByteArray reqStr;
+   if ( proxyHost.isEmpty() ) {
+     if (_url.path().indexOf("/") != 0) _url.setPath("/");
+-    reqStr = "GET " + _url.path().toAscii() + " HTTP/1.0\r\n"
++    reqStr = "GET " + _url.path().toLatin1() + " HTTP/1.0\r\n"
+              + "User-Agent: NTRIP BNC/" BNCVERSION " (" BNC_OS ")\r\n"
+-             + "Host: " + _url.host().toAscii() + "\r\n"
++             + "Host: " + _url.host().toLatin1() + "\r\n"
+              + userAndPwd + "\r\n";
+   } else {
+     reqStr = "GET " + _url.toEncoded() + " HTTP/1.0\r\n"
+              + "User-Agent: NTRIP BNC/" BNCVERSION " (" BNC_OS ")\r\n"
+-             + "Host: " + _url.host().toAscii() + "\r\n"
++             + "Host: " + _url.host().toLatin1() + "\r\n"
+              + userAndPwd + "\r\n";
+   }
+ 
+@@ -242,7 +242,7 @@
+     delete _socket;
+     _socket = 0;
+     _status = error;
+-    emit newMessage(_url.path().toAscii().replace(0,1,"")
++    emit newMessage(_url.path().toLatin1().replace(0,1,"")
+                     + ": Write timeout", true);
+     return;
+   }
+@@ -293,7 +293,7 @@
+         delete _socket;
+         _socket = 0;
+         _status = error;
+-        emit newMessage(_url.path().toAscii().replace(0,1,"") 
++        emit newMessage(_url.path().toLatin1().replace(0,1,"") 
+                         + ": Response timeout", true);
+         return;
+       }
+@@ -302,9 +302,9 @@
+       delete _socket;
+       _socket = 0;
+       _status = error;
+-      emit newMessage(_url.path().toAscii().replace(0,1,"") 
++      emit newMessage(_url.path().toLatin1().replace(0,1,"") 
+                       + ": Wrong caster response\n" 
+-                      + response.join("").toAscii(), true);
++                      + response.join("").toLatin1(), true);
+     }
+   }
+ }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncnetqueryv2.cpp bnc212/BNC_2.12.18/src/bncnetqueryv2.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncnetqueryv2.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncnetqueryv2.cpp	2026-12-25 10:32:57.478041710 +0000
+@@ -75,7 +75,7 @@
+   _eventLoop->quit();
+   if (_reply && _reply->error() != QNetworkReply::NoError) {
+     _status = error;
+-    emit newMessage(_url.path().toAscii().replace(0,1,"")  +
++    emit newMessage(_url.path().toLatin1().replace(0,1,"")  +
+                     ": NetQueryV2: server replied: " +
+                     _reply->attribute(QNetworkRequest::HttpReasonPhraseAttribute).toByteArray(),
+                     true);
+@@ -143,14 +143,14 @@
+   bncSslConfig sslConfig;
+   request.setSslConfiguration(sslConfig);
+   request.setUrl(_url);
+-  request.setRawHeader("Host"         , _url.host().toAscii());
++  request.setRawHeader("Host"         , _url.host().toLatin1());
+   request.setRawHeader("Ntrip-Version", "Ntrip/2.0");
+   request.setRawHeader("User-Agent"   , "NTRIP BNC/"BNCVERSION" ("BNC_OS")");
+   if (!_url.userName().isEmpty()) {
+-    QString uName = QUrl::fromPercentEncoding(_url.userName().toAscii());
+-    QString passW = QUrl::fromPercentEncoding(_url.password().toAscii());
++    QString uName = QUrl::fromPercentEncoding(_url.userName().toLatin1());
++    QString passW = QUrl::fromPercentEncoding(_url.password().toLatin1());
+     request.setRawHeader("Authorization", "Basic " +
+-                         (uName + ":" + passW).toAscii().toBase64());
++                         (uName + ":" + passW).toLatin1().toBase64());
+   }
+   if (!gga.isEmpty()) {
+     request.setRawHeader("Ntrip-GGA", gga);
+@@ -225,8 +225,8 @@
+   if (!cert.isNull()) {
+     msg += QString("Server Certificate Issued by:\n"
+                    "%1\n%2\nCannot be verified\n")
+-           .arg(cert.issuerInfo(QSslCertificate::OrganizationalUnitName))
+-           .arg(cert.issuerInfo(QSslCertificate::Organization));
++           .arg(cert.issuerInfo(QSslCertificate::OrganizationalUnitName).join(" "))
++           .arg(cert.issuerInfo(QSslCertificate::Organization).join(" "));
+   }
+   QListIterator<QSslError> it(errors);
+   while (it.hasNext()) {
+@@ -234,7 +234,7 @@
+     msg += "\n" + err.errorString();
+   }
+ 
+-  BNC_CORE->slotMessage(msg.toAscii(), true);
++  BNC_CORE->slotMessage(msg.toLatin1(), true);
+ 
+   if (_sslIgnoreErrors) {
+     _reply->ignoreSslErrors();
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncoutf.cpp bnc212/BNC_2.12.18/src/bncoutf.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncoutf.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncoutf.cpp	2026-12-25 10:31:36.943122996 +0000
+@@ -181,10 +181,10 @@
+   if (!_headerWritten) {
+     _out.setf(ios::showpoint | ios::fixed);
+     if (_append && QFile::exists(_fName)) {
+-      _out.open(_fName.toAscii().data(), ios::out | ios::app);
++      _out.open(_fName.toLatin1().data(), ios::out | ios::app);
+     }
+     else {
+-      _out.open(_fName.toAscii().data());
++      _out.open(_fName.toLatin1().data());
+       writeHeader(datTim);
+     }
+     if (_out.is_open()) {
+@@ -199,7 +199,7 @@
+ ////////////////////////////////////////////////////////////////////////////
+ t_irc bncoutf::write(int GPSweek, double GPSweeks, const QString& str) {
+   reopen(GPSweek, GPSweeks);
+-  _out << str.toAscii().data();
++  _out << str.toLatin1().data();
+   _out.flush();
+   return success;
+ }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncrawfile.cpp bnc212/BNC_2.12.18/src/bncrawfile.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncrawfile.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncrawfile.cpp	2026-12-25 10:31:36.942146964 +0000
+@@ -114,7 +114,7 @@
+                  .arg(QString(staID))
+                  .arg(QString(format))
+                  .arg(data.size());
+-    _outFile->write(chunkHeader.toAscii());
++    _outFile->write(chunkHeader.toLatin1());
+     _outFile->write(data);
+     _outFile->flush();
+   }
+@@ -137,8 +137,8 @@
+       
+       BNC_CORE->setDateAndTimeGPS(QDateTime(QDateTime::fromString(lst.value(0), Qt::ISODate)));
+       
+-      _staID  = lst.value(1).toAscii();
+-      _format = lst.value(2).toAscii();
++      _staID  = lst.value(1).toLatin1();
++      _format = lst.value(2).toLatin1();
+       int nBytes = lst.value(3).toInt();
+       
+       data = _inpFile->read(nBytes);
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncrinex.cpp bnc212/BNC_2.12.18/src/bncrinex.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncrinex.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncrinex.cpp	2026-12-25 10:31:36.949378897 +0000
+@@ -145,7 +145,7 @@
+     if (line.indexOf("STR") == 0) {
+       QStringList tags = line.split(";");
+       if (tags.size() > 7) {
+-        if (tags.at(1) == _mountPoint.path().mid(1).toAscii()) {
++        if (tags.at(1) == _mountPoint.path().mid(1).toLatin1()) {
+           net = tags.at(7);
+           break;
+         }
+@@ -417,7 +417,7 @@
+             hlpStr + distStr + datTim.toString(".yyO");
+   }
+ 
+-  _fName = path.toAscii();
++  _fName = path.toLatin1();
+ }
+ 
+ // Write RINEX Header
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncsp3.cpp bnc212/BNC_2.12.18/src/bncsp3.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncsp3.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncsp3.cpp	2026-12-25 10:31:36.948903428 +0000
+@@ -31,7 +31,7 @@
+   _currEpoch = 0;
+   _prevEpoch = 0;
+ 
+-  _stream.open(fileName.toAscii().data());
++  _stream.open(fileName.toLatin1().data());
+   if (!_stream.good()) {
+     throw "t_sp3File: cannot open file " + fileName;
+   }
+@@ -135,7 +135,7 @@
+     numEpo /= _sampl;
+   }
+ 
+-  _out << "#aP" << datTim.toString("yyyy MM dd hh mm").toAscii().data()
++  _out << "#aP" << datTim.toString("yyyy MM dd hh mm").toLatin1().data()
+        << setw(12) << setprecision(8) << sec
+        << " " << setw(7) << numEpo << " ORBIT IGS14 HLM  IGS" << endl;
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bnctabledlg.cpp bnc212/BNC_2.12.18/src/bnctabledlg.cpp
+--- bnc212_clean/BNC_2.12.18/src/bnctabledlg.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bnctabledlg.cpp	2026-12-25 10:31:36.952316402 +0000
+@@ -497,9 +497,9 @@
+     QUrl url(casterUrlList[ii]);
+     if (url.host() == newHost) {
+       _casterUserLineEdit->setText(
+-                QUrl::fromPercentEncoding(url.userName().toAscii()));
++                QUrl::fromPercentEncoding(url.userName().toLatin1()));
+       _casterPasswordLineEdit->setText(
+-                QUrl::fromPercentEncoding(url.password().toAscii()));
++                QUrl::fromPercentEncoding(url.password().toLatin1()));
+       if (url.port() > 0) {
+         _casterPortLineEdit->setText(QString("%1").arg(url.port()));
+       }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncutils.cpp bnc212/BNC_2.12.18/src/bncutils.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncutils.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncutils.cpp	2026-12-25 10:31:36.947575085 +0000
+@@ -169,7 +169,7 @@
+     if (it.hasNext()) {
+       QString rxStr  = it.next();
+       QString envVar = rxStr.mid(2,rxStr.length()-3);
+-      str.replace(rxStr, qgetenv(envVar.toAscii()));
++      str.replace(rxStr, qgetenv(envVar.toLatin1()));
+     }
+   }
+ }
+@@ -345,11 +345,11 @@
+ 
+   unsigned char XOR = 0;
+   for (int ii = 0; ii < gga.length(); ii++) {
+-    XOR ^= (unsigned char) gga[ii].toAscii();
++    XOR ^= (unsigned char) gga[ii].toLatin1();
+   }
+   gga = "$" + gga + QString("*%1").arg(XOR, 2, 16, QLatin1Char('0')) + "\n";
+ 
+-  return gga.toAscii();
++  return gga.toLatin1();
+ }
+ 
+ //
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bncwindow.cpp bnc212/BNC_2.12.18/src/bncwindow.cpp
+--- bnc212_clean/BNC_2.12.18/src/bncwindow.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bncwindow.cpp	2026-12-25 10:32:57.479375031 +0000
+@@ -410,7 +410,7 @@
+   _mountPointsTable->horizontalHeader()->resizeSection(5,7*ww);
+   _mountPointsTable->horizontalHeader()->resizeSection(6,5*ww);
+   _mountPointsTable->horizontalHeader()->resizeSection(7,5*ww);
+-  _mountPointsTable->horizontalHeader()->setResizeMode(QHeaderView::Interactive);
++  _mountPointsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+   _mountPointsTable->horizontalHeader()->setStretchLastSection(true);
+   _mountPointsTable->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft);
+   _mountPointsTable->setHorizontalHeaderLabels(labels);
+@@ -440,7 +440,7 @@
+   _cmbTable->horizontalHeader()->resizeSection(0,10*ww);
+   _cmbTable->horizontalHeader()->resizeSection(1,8*ww);
+   _cmbTable->horizontalHeader()->resizeSection(2,8*ww);
+-  _cmbTable->horizontalHeader()->setResizeMode(QHeaderView::Interactive);
++  _cmbTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+   _cmbTable->horizontalHeader()->setStretchLastSection(true);
+   _cmbTable->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft);
+ 
+@@ -503,7 +503,7 @@
+   _uploadTable->horizontalHeader()->resizeSection(10, 4*ww);
+   _uploadTable->horizontalHeader()->resizeSection(11, 4*ww);
+   _uploadTable->horizontalHeader()->resizeSection(12,12*ww);
+-  _uploadTable->horizontalHeader()->setResizeMode(QHeaderView::Interactive);
++  _uploadTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+   _uploadTable->horizontalHeader()->setStretchLastSection(true);
+   _uploadTable->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft);
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/bnczerodecoder.cpp bnc212/BNC_2.12.18/src/bnczerodecoder.cpp
+--- bnc212_clean/BNC_2.12.18/src/bnczerodecoder.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/bnczerodecoder.cpp	2026-12-25 10:31:36.945011145 +0000
+@@ -75,7 +75,7 @@
+   if (!_out || _fileDate != currDate) {
+     delete _out;
+     QByteArray fileName = 
+-           (_fileName + "_" + currDate.toString("yyMMdd")).toAscii();
++           (_fileName + "_" + currDate.toString("yyMMdd")).toLatin1();
+     bncSettings settings;
+     if (Qt::CheckState(settings.value("rnxAppend").toInt()) == Qt::Checked) {
+       _out = new ofstream(fileName.data(), ios::out | ios::app);
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/combination/bnccomb.cpp bnc212/BNC_2.12.18/src/combination/bnccomb.cpp
+--- bnc212_clean/BNC_2.12.18/src/combination/bnccomb.cpp	2026-12-25 10:41:11.999539150 +0000
++++ bnc212/BNC_2.12.18/src/combination/bnccomb.cpp	2026-12-25 10:31:36.951567467 +0000
+@@ -388,7 +388,7 @@
+     // Check Correction Age
+     // --------------------
+     if (_resTime.valid() && clkCorr._time <= _resTime) {
+-      emit newMessage("bncComb: old correction: " + acName.toAscii() + " " + prn.mid(0,3).toAscii(), true);
++      emit newMessage("bncComb: old correction: " + acName.toLatin1() + " " + prn.mid(0,3).toLatin1(), true);
+       continue;
+     }
+ 
+@@ -424,7 +424,7 @@
+     t_eph* ephLast = _ephUser.ephLast(prn);
+     t_eph* ephPrev = _ephUser.ephPrev(prn);
+     if (ephLast == 0) {
+-      emit newMessage("bncComb: eph not found for "  + prn.mid(0,3).toAscii(), true);
++      emit newMessage("bncComb: eph not found for "  + prn.mid(0,3).toLatin1(), true);
+       delete newCorr;
+       continue;
+     }
+@@ -445,8 +445,8 @@
+         switchToLastEph(ephLast, newCorr);
+       }
+       else {
+-        emit newMessage("bncComb: eph not found for "  + prn.mid(0,3).toAscii() +
+-                        QString(" with IOD %1").arg(newCorr->_iod).toAscii(), true);
++        emit newMessage("bncComb: eph not found for "  + prn.mid(0,3).toLatin1() +
++                        QString(" with IOD %1").arg(newCorr->_iod).toLatin1(), true);
+         delete newCorr;
+         continue;
+       }
+@@ -504,7 +504,7 @@
+   QString msg = "switch corr " + corr->_prn.mid(0,3)
+     + QString(" %1 -> %2 %3").arg(corr->_iod,3).arg(lastEph->IOD(),3).arg(dC*t_CST::c, 8, 'f', 4);
+ 
+-  emit newMessage(msg.toAscii(), false);
++  emit newMessage(msg.toLatin1(), false);
+ 
+   corr->_iod = lastEph->IOD();
+   corr->_eph = lastEph;
+@@ -542,7 +542,7 @@
+         }
+       }
+     }
+-    out << AC->name.toAscii().data() << ": " << AC->numObs << endl;
++    out << AC->name.toLatin1().data() << ": " << AC->numObs << endl;
+   }
+ 
+   // If Master not present, switch to another one
+@@ -566,8 +566,8 @@
+         cmbAC* AC = icAC.next();
+         if (AC->numObs > 0) {
+           out << "Switching Master AC "
+-              << _masterOrbitAC.toAscii().data() << " --> "
+-              << AC->name.toAscii().data()   << " "
++              << _masterOrbitAC.toLatin1().data() << " --> "
++              << AC->name.toLatin1().data()   << " "
+               << _resTime.datestr().c_str()    << " "
+               << _resTime.timestr().c_str()    << endl;
+           _masterOrbitAC = AC->name;
+@@ -789,7 +789,7 @@
+       double Mjd = _resTime.mjd() + _resTime.daysec()/86400.0;
+       if (_antex->satCoMcorrection(corr->_prn, Mjd, xc.Rows(1,3), dx) != success) {
+         dx = 0;
+-        _log += "antenna not found " + corr->_prn.mid(0,3).toAscii() + '\n';
++        _log += "antenna not found " + corr->_prn.mid(0,3).toLatin1() + '\n';
+       }
+     }
+ 
+@@ -814,7 +814,7 @@
+                  "   %10.5f %10.5f %10.5f %10.5f"
+                  "   %10.5f INTERNAL",
+                  messageType, updateInt, _resTime.gpsw(), _resTime.gpssec(),
+-                 corr->_prn.mid(0,3).toAscii().data(),
++                 corr->_prn.mid(0,3).toLatin1().data(),
+                  corr->_iod,
+                  corr->_dClkResult * t_CST::c,
+                  corr->_orbCorr._xr[0],
+@@ -835,7 +835,7 @@
+   }
+ 
+   vector<string> errmsg;
+-  _rtnetDecoder->Decode(outLines.toAscii().data(), outLines.length(), errmsg);
++  _rtnetDecoder->Decode(outLines.toLatin1().data(), outLines.length(), errmsg);
+ 
+   // Send new Corrections to PPP etc.
+   // --------------------------------
+@@ -1204,8 +1204,8 @@
+           out << _resTime.datestr().c_str()    << " "
+               << _resTime.timestr().c_str()    << " "
+               << "Orbit Outlier: "
+-              << corr->_acName.toAscii().data() << " "
+-              << prn.mid(0,3).toAscii().data()           << " "
++              << corr->_acName.toLatin1().data() << " "
++              << prn.mid(0,3).toLatin1().data()           << " "
+               << corr->_iod                     << " "
+               << norm                           << endl;
+           delete corr;
+@@ -1238,7 +1238,7 @@
+     cmbAC* AC = icAC.next();
+     if (AC->mountPoint == mountPoint) {
+       acName = AC->name;
+-      out << "Provider ID changed: AC " << AC->name.toAscii().data()   << " "
++      out << "Provider ID changed: AC " << AC->name.toLatin1().data()   << " "
+           << _resTime.datestr().c_str()    << " "
+           << _resTime.timestr().c_str()    << endl;
+       break;
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/ephemeris.cpp bnc212/BNC_2.12.18/src/ephemeris.cpp
+--- bnc212_clean/BNC_2.12.18/src/ephemeris.cpp	2026-12-25 10:41:12.005585273 +0000
++++ bnc212/BNC_2.12.18/src/ephemeris.cpp	2026-12-25 10:31:36.945353637 +0000
+@@ -177,7 +177,7 @@
+     QString line = lines[iLine];
+ 
+     if      ( iLine == 0 ) {
+-      QTextStream in(line.left(pos[1]).toAscii());
++      QTextStream in(line.left(pos[1]).toLatin1());
+       int    year, month, day, hour, min;
+       double sec;
+ 
+@@ -546,7 +546,7 @@
+     QString line = lines[iLine];
+ 
+     if      ( iLine == 0 ) {
+-      QTextStream in(line.left(pos[1]).toAscii());
++      QTextStream in(line.left(pos[1]).toLatin1());
+ 
+       int    year, month, day, hour, min;
+       double sec;
+@@ -919,7 +919,7 @@
+     QString line = lines[iLine];
+ 
+     if      ( iLine == 0 ) {
+-      QTextStream in(line.left(pos[1]).toAscii());
++      QTextStream in(line.left(pos[1]).toLatin1());
+       QString n;
+       in >> prnStr;
+       if (prnStr.size() == 1 && prnStr[0] == 'E') {
+@@ -1307,7 +1307,7 @@
+     QString line = lines[iLine];
+ 
+     if      ( iLine == 0 ) {
+-      QTextStream in(line.left(pos[1]).toAscii());
++      QTextStream in(line.left(pos[1]).toLatin1());
+ 
+       int    year, month, day, hour, min;
+       double sec;
+@@ -1500,7 +1500,7 @@
+     QString line = lines[iLine];
+ 
+     if      ( iLine == 0 ) {
+-      QTextStream in(line.left(pos[1]).toAscii());
++      QTextStream in(line.left(pos[1]).toLatin1());
+ 
+       int    year, month, day, hour, min;
+       double sec;
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/latencychecker.cpp bnc212/BNC_2.12.18/src/latencychecker.cpp
+--- bnc212_clean/BNC_2.12.18/src/latencychecker.cpp	2026-12-25 10:41:12.005585273 +0000
++++ bnc212/BNC_2.12.18/src/latencychecker.cpp	2026-12-25 10:31:36.943712940 +0000
+@@ -177,9 +177,9 @@
+       _begDateOut = _endDateTimeOut.toUTC().date().toString("yy-MM-dd");
+       _begTimeOut = _endDateTimeOut.toUTC().time().toString("hh:mm:ss");
+       emit(newMessage((_staID + ": Failure threshold exceeded, outage since "
+-                    + _begDateOut + " " + _begTimeOut + " UTC").toAscii(), true));
++                    + _begDateOut + " " + _begTimeOut + " UTC").toLatin1(), true));
+       callScript(("Begin_Outage "
+-                    + _begDateOut + " " + _begTimeOut + " UTC").toAscii());
++                    + _begDateOut + " " + _begTimeOut + " UTC").toLatin1());
+       _decodeStop.setDate(QDate());
+       _decodeStop.setTime(QTime());
+       _decodeStart = QDateTime::currentDateTime();
+@@ -256,9 +256,9 @@
+           _begDateCorr = _endDateTimeCorr.toUTC().date().toString("yy-MM-dd");
+           _begTimeCorr = _endDateTimeCorr.toUTC().time().toString("hh:mm:ss");
+           emit(newMessage((_staID + ": Failure threshold exceeded, corrupted since "
+-                    + _begDateCorr + " " + _begTimeCorr + " UTC").toAscii(), true));
++                    + _begDateCorr + " " + _begTimeCorr + " UTC").toLatin1(), true));
+           callScript(("Begin_Corrupted "
+-                    + _begDateCorr + " " + _begTimeCorr + " UTC").toAscii());
++                    + _begDateCorr + " " + _begTimeCorr + " UTC").toLatin1());
+           _secSucc = 0;
+           _numSucc = 0;
+           _decodeStopCorr.setDate(QDate());
+@@ -276,10 +276,10 @@
+             _endDateCorr = _begDateTimeCorr.toUTC().date().toString("yy-MM-dd");
+             _endTimeCorr = _begDateTimeCorr.toUTC().time().toString("hh:mm:ss");
+             emit(newMessage((_staID + ": Recovery threshold exceeded, corruption ended "
+-                        + _endDateCorr + " " + _endTimeCorr + " UTC").toAscii(), true));
++                        + _endDateCorr + " " + _endTimeCorr + " UTC").toLatin1(), true));
+             callScript(("End_Corrupted "
+                         + _endDateCorr + " " + _endTimeCorr + " UTC Begin was "
+-                        + _begDateCorr + " " + _begTimeCorr + " UTC").toAscii());
++                        + _begDateCorr + " " + _begTimeCorr + " UTC").toLatin1());
+             _decodeStartCorr.setDate(QDate());
+             _decodeStartCorr.setTime(QTime());
+             _decodeStopCorr = QDateTime::currentDateTime();
+@@ -304,10 +304,10 @@
+       _endDateOut = _begDateTimeOut.toUTC().date().toString("yy-MM-dd");
+       _endTimeOut = _begDateTimeOut.toUTC().time().toString("hh:mm:ss");
+       emit(newMessage((_staID + ": Recovery threshold exceeded, outage ended "
+-                    + _endDateOut + " " + _endTimeOut + " UTC").toAscii(), true));
++                    + _endDateOut + " " + _endTimeOut + " UTC").toLatin1(), true));
+       callScript(("End_Outage "
+                     + _endDateOut + " " + _endTimeOut + " UTC Begin was "
+-                    + _begDateOut + " " + _begTimeOut + " UTC").toAscii());
++                    + _begDateOut + " " + _begTimeOut + " UTC").toLatin1());
+       _decodeStart.setDate(QDate());
+       _decodeStart.setTime(QTime());
+       _decodeStop = QDateTime::currentDateTime();
+@@ -341,7 +341,7 @@
+                   .arg(int((sqrt(l._sumLatQ / l._numLat))*100)/100., 4, 'f', 2)
+                   .arg(l._numLat)
+                   .arg(l._numGaps)
+-                  .toAscii(), true) );
++                  .toLatin1(), true) );
+               }
+             } else {
+               if ( _checkMountPoint == _staID || _checkMountPoint == "ALL" ) {
+@@ -353,7 +353,7 @@
+                   .arg(int(l._maxLat*100)/100., 4, 'f', 2)
+                   .arg(int((sqrt(l._sumLatQ / l._numLat))*100)/100., 4, 'f', 2)
+                   .arg(l._numLat)
+-                  .toAscii(), true) );
++                  .toLatin1(), true) );
+               }
+             }
+             l._meanDiff  = l._diffSec / l._numLat;
+@@ -466,7 +466,7 @@
+             .arg(l._numLat)
+             .arg(l._numGaps);
+             if ( _checkMountPoint == _staID || _checkMountPoint == "ALL" ) {
+-              emit(newMessage(QString(_staID + late ).toAscii(), true) );
++              emit(newMessage(QString(_staID + late ).toLatin1(), true) );
+             }
+           }
+           else {
+@@ -478,7 +478,7 @@
+             .arg(int((sqrt(l._sumLatQ / l._numLat))*100)/100., 4, 'f', 2)
+             .arg(l._numLat);
+             if ( _checkMountPoint == _staID || _checkMountPoint == "ALL" ) {
+-            emit(newMessage(QString(_staID + late ).toAscii(), true) );
++            emit(newMessage(QString(_staID + late ).toLatin1(), true) );
+             }
+           }
+         }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/orbComp/sp3Comp.cpp bnc212/BNC_2.12.18/src/orbComp/sp3Comp.cpp
+--- bnc212_clean/BNC_2.12.18/src/orbComp/sp3Comp.cpp	2026-12-25 10:41:12.005923044 +0000
++++ bnc212/BNC_2.12.18/src/orbComp/sp3Comp.cpp	2026-12-25 10:31:36.952917769 +0000
+@@ -422,7 +422,7 @@
+ bool t_sp3Comp::excludeSat(const t_prn& prn) const {
+   QStringListIterator it(_excludeSats);
+   while (it.hasNext()) {
+-    string prnStr = it.next().toAscii().data();
++    string prnStr = it.next().toLatin1().data();
+     if (prnStr == prn.toString() || prnStr == prn.toString().substr(0,1)) {
+       return true;
+     }
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/pppRun.cpp bnc212/BNC_2.12.18/src/pppRun.cpp
+--- bnc212_clean/BNC_2.12.18/src/pppRun.cpp	2026-12-25 10:41:12.006177365 +0000
++++ bnc212/BNC_2.12.18/src/pppRun.cpp	2026-12-25 10:31:36.949105122 +0000
+@@ -393,8 +393,8 @@
+           _nmeaFile->write(output._epoTime.gpsw(), output._epoTime.gpssec(), rmcStr);
+           _nmeaFile->write(output._epoTime.gpsw(), output._epoTime.gpssec(), ggaStr);
+         }
+-        emit newNMEAstr(staID, rmcStr.toAscii());
+-        emit newNMEAstr(staID, ggaStr.toAscii());
++        emit newNMEAstr(staID, rmcStr.toLatin1());
++        emit newNMEAstr(staID, ggaStr.toLatin1());
+         if (_snxtroFile && output._epoTime.valid()) {
+           _snxtroFile->write(staID, int(output._epoTime.gpsw()), output._epoTime.gpssec(),
+                              output._trp0 + output._trp, output._trpStdev);
+@@ -691,7 +691,7 @@
+   QString nmStr(out.str().c_str());
+   unsigned char XOR = 0;
+   for (int ii = 0; ii < nmStr.length(); ii++) {
+-    XOR ^= (unsigned char) nmStr[ii].toAscii();
++    XOR ^= (unsigned char) nmStr[ii].toLatin1();
+   }
+ 
+   return '$' + nmStr + QString("*%1").arg(XOR, 2, 16, QLatin1Char('0')) + "\n";
+@@ -707,7 +707,7 @@
+   }
+ 
+   QString msg = "pppRun " + QString(_opt->_roverName.c_str()) + ": Provider Changed: " + mountPoint;
+-  emit newMessage(msg.toAscii(), true);
++  emit newMessage(msg.toLatin1(), true);
+ 
+   _pppClient->reset();
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/pppWidgets.cpp bnc212/BNC_2.12.18/src/pppWidgets.cpp
+--- bnc212_clean/BNC_2.12.18/src/pppWidgets.cpp	2026-12-25 10:41:12.006177365 +0000
++++ bnc212/BNC_2.12.18/src/pppWidgets.cpp	2026-12-25 10:32:57.478367687 +0000
+@@ -165,7 +165,7 @@
+      QString("Station,Sigma N,Sigma E,Sigma H,Noise N,Noise E,Noise H,Tropo Sigma,Tropo Noise, NMEA Port").split(","));
+   _staTable->setSelectionMode(QAbstractItemView::ExtendedSelection);
+   _staTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+-  _staTable->horizontalHeader()->setResizeMode(QHeaderView::Interactive);
++  _staTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Interactive);
+   _staTable->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft);
+ 
+   connect(_addStaButton, SIGNAL(clicked()), this, SLOT(slotAddStation()));
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/availplot.cpp bnc212/BNC_2.12.18/src/rinex/availplot.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/availplot.cpp	2026-12-25 10:41:12.006177365 +0000
++++ bnc212/BNC_2.12.18/src/rinex/availplot.cpp	2026-12-25 10:32:57.475335851 +0000
+@@ -74,7 +74,7 @@
+ QwtPlot(parent) {
+ 
+   setCanvasBackground(QColor(Qt::white));
+-  canvas()->setFrameStyle(QFrame::NoFrame | QFrame::Plain);
++  ((QwtPlotCanvas *)canvas())->setFrameStyle(QFrame::NoFrame | QFrame::Plain);
+ 
+   // Axes
+   // ----
+@@ -202,7 +202,8 @@
+                                     const QVector<double>& xData,
+                                     const QVector<double>& yData) {
+   QwtPlotCurve* curve = new QwtPlotCurve(name);
+-  curve->setSymbol(new QwtSymbol(symbol));
++  QwtSymbol* sym = new QwtSymbol(symbol.style(), symbol.brush(), symbol.pen(), symbol.size());
++  curve->setSymbol(sym);
+   curve->setStyle(QwtPlotCurve::NoCurve);
+   curve->setXAxis(QwtPlot::xBottom);
+   curve->setYAxis(QwtPlot::yLeft);
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/corrfile.cpp bnc212/BNC_2.12.18/src/rinex/corrfile.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/corrfile.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/corrfile.cpp	2026-12-25 10:31:36.950482424 +0000
+@@ -49,7 +49,7 @@
+ ////////////////////////////////////////////////////////////////////////////
+ t_corrFile::t_corrFile(QString fileName) {
+   expandEnvVar(fileName);
+-  _stream.open(fileName.toAscii().data());
++  _stream.open(fileName.toLatin1().data());
+ }
+ 
+ // Destructor
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/dopplot.cpp bnc212/BNC_2.12.18/src/rinex/dopplot.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/dopplot.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/dopplot.cpp	2026-12-25 10:32:57.474982680 +0000
+@@ -64,7 +64,7 @@
+ : QwtPlot(parent) {
+ 
+   setCanvasBackground(QColor(Qt::white));
+-  canvas()->setFrameStyle(QFrame::NoFrame | QFrame::Plain);
++  ((QwtPlotCanvas *)canvas())->setFrameStyle(QFrame::NoFrame | QFrame::Plain);
+ 
+   // Axes
+   // ----
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/eleplot.cpp bnc212/BNC_2.12.18/src/rinex/eleplot.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/eleplot.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/eleplot.cpp	2026-12-25 10:32:57.474791569 +0000
+@@ -64,7 +64,7 @@
+ : QwtPlot(parent) {
+ 
+   setCanvasBackground(QColor(Qt::white));
+-  canvas()->setFrameStyle(QFrame::NoFrame | QFrame::Plain);
++  ((QwtPlotCanvas *)canvas())->setFrameStyle(QFrame::NoFrame | QFrame::Plain);
+ 
+   // Axes
+   // ----
+@@ -114,7 +114,8 @@
+                                     const QVector<double>& xData,
+                                     const QVector<double>& yData) {
+   QwtPlotCurve* curve = new QwtPlotCurve(name);
+-  curve->setSymbol(new QwtSymbol(symbol));
++  QwtSymbol* sym = new QwtSymbol(symbol.style(), symbol.brush(), symbol.pen(), symbol.size());
++  curve->setSymbol(sym);
+   curve->setStyle(QwtPlotCurve::NoCurve);
+   curve->setXAxis(QwtPlot::xBottom);
+   curve->setYAxis(QwtPlot::yLeft);
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/graphwin.cpp bnc212/BNC_2.12.18/src/rinex/graphwin.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/graphwin.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/graphwin.cpp	2026-12-25 10:32:57.475792345 +0000
+@@ -88,7 +88,7 @@
+      _colorScale->setColorMap(*scaleInterval, new t_colorMap());
+     
+      QwtLinearScaleEngine scaleEngine;
+-     _colorScale->setScaleDiv(scaleEngine.transformation(),
++     _colorScale->setScaleDiv(
+                               scaleEngine.divideScale(scaleInterval->minValue(),
+                                                       scaleInterval->maxValue(),
+                                                       8, 5));
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/polarplot.cpp bnc212/BNC_2.12.18/src/rinex/polarplot.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/polarplot.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/polarplot.cpp	2026-12-25 10:32:57.473917370 +0000
+@@ -31,7 +31,8 @@
+                                const QPointF& pole, int from, int to) const {
+   t_colorMap colorMap;
+   for (int ii = from; ii <= to; ii++) {
+-    QwtSymbol ss(symbol);
++    QwtSymbol ss(symbol.style());
++    ss.setSize(symbol.size());
+     const QwtPointPolar& point = sample(ii);
+     const QColor color = colorMap.color(_scaleInterval, point._value);
+     ss.setBrush(QBrush(color));
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/reqcanalyze.cpp bnc212/BNC_2.12.18/src/rinex/reqcanalyze.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/reqcanalyze.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/reqcanalyze.cpp	2026-12-25 10:31:36.950732465 +0000
+@@ -156,7 +156,7 @@
+   for (int ii = 0; ii < signalsOpt.size(); ii++) {
+     QStringList input = signalsOpt.at(ii).split(QRegExp("[:&]"), QString::SkipEmptyParts);
+     if (input.size() > 1 && input[0].length() == 1) {
+-      char system = input[0].toAscii().constData()[0];
++      char system = input[0].toLatin1().constData()[0];
+       QStringList sysValid       = _defaultSignalTypes.filter(QString(system));
+       QStringList defaultSignals = sysValid.at(0).split(QRegExp("[:&]"));
+       if (sysValid.isEmpty()) {continue;}
+@@ -399,9 +399,9 @@
+       std::string frqType1, frqType2;
+       if (_signalTypes.find(sys) != _signalTypes.end()) {
+         frqType1.push_back(sys);
+-        frqType1.push_back(_signalTypes[sys][0][0].toAscii());
++        frqType1.push_back(_signalTypes[sys][0][0].toLatin1());
+         frqType2.push_back(sys);
+-        frqType2.push_back(_signalTypes[sys][1][0].toAscii());
++        frqType2.push_back(_signalTypes[sys][1][0].toLatin1());
+         if      (frqObs->_rnxType2ch[0] == frqType1[1]) {
+           fA = t_frequency::toInt(frqType1);
+           fB = t_frequency::toInt(frqType2);
+@@ -611,7 +611,7 @@
+   // --------------
+   if (BNC_CORE->GUIenabled()) {
+     QFileInfo  fileInfo(obsFile->fileName());
+-    QByteArray title = fileInfo.fileName().toAscii();
++    QByteArray title = fileInfo.fileName().toLatin1();
+     emit dspSkyPlot(obsFile->fileName(), mp1Title,  dataMP1,  mp2Title,  dataMP2,  "Meters",  2.0);
+     emit dspSkyPlot(obsFile->fileName(), sn1Title, dataSNR1, sn2Title, dataSNR2, "dbHz",   54.0);
+     emit dspAvailPlot(obsFile->fileName(), title);
+@@ -724,8 +724,8 @@
+         data._eleDeg << qcSat._eleDeg;
+       }
+ 
+-      char frqChar1 = _signalTypes[prn.system()][0][0].toAscii();
+-      char frqChar2 = _signalTypes[prn.system()][1][0].toAscii();
++      char frqChar1 = _signalTypes[prn.system()][0][0].toLatin1();
++      char frqChar2 = _signalTypes[prn.system()][1][0].toLatin1();
+ 
+       QString frqType1;
+       QString frqType2;
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/reqcedit.cpp bnc212/BNC_2.12.18/src/rinex/reqcedit.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/reqcedit.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/reqcedit.cpp	2026-12-25 10:31:36.951216071 +0000
+@@ -69,8 +69,8 @@
+     _rnxVersion = defaultRnxObsVersion3;
+   }
+   _samplingRate   = settings.value("reqcSampling").toString().split("sec").first().toDouble();
+-  _begTime        = bncTime(settings.value("reqcStartDateTime").toString().toAscii().data());
+-  _endTime        = bncTime(settings.value("reqcEndDateTime").toString().toAscii().data());
++  _begTime        = bncTime(settings.value("reqcStartDateTime").toString().toLatin1().data());
++  _endTime        = bncTime(settings.value("reqcEndDateTime").toString().toLatin1().data());
+ 
+ }
+ 
+@@ -181,7 +181,7 @@
+         catch (...) {
+           delete rnxObsFile;
+           if (log) {
+-            *log << "Error in rnxObsFile " << filePath.toAscii().data() << endl;
++            *log << "Error in rnxObsFile " << filePath.toLatin1().data() << endl;
+           }
+         }
+       }
+@@ -194,7 +194,7 @@
+       }
+       catch (...) {
+         if (log) {
+-          *log << "Error in rnxObsFile " << fileName.toAscii().data() << endl;
++          *log << "Error in rnxObsFile " << fileName.toLatin1().data() << endl;
+         }
+       }
+     }
+@@ -703,14 +703,14 @@
+   txtMap.insert(commentKey, comment);
+ 
+   for(int ii = 0; ii < obsFile->numSys(); ii++) {
+-    char sys = systems[ii].toAscii();
++    char sys = systems[ii].toLatin1();
+     txtMap.insert(commentKey, comment);
+     QMap <char, QString>  signalPriorityMap;
+     QStringList preferredAttribListSys = obsFile->signalPriorities(sys);
+     QStringList types = obsFile->header().obsTypes(sys);
+     for (int jj = 0; jj < types.size(); jj++) {
+       QString inType = types[jj];
+-      char band = inType[1].toAscii();
++      char band = inType[1].toLatin1();
+       for (int ii = 0; ii < preferredAttribListSys.size(); ii++) {
+         QString preferredAttrib;
+         if (preferredAttribListSys[ii].indexOf("&") != -1) {
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/rnxnavfile.cpp bnc212/BNC_2.12.18/src/rinex/rnxnavfile.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/rnxnavfile.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/rnxnavfile.cpp	2026-12-25 10:31:36.949638320 +0000
+@@ -73,7 +73,7 @@
+       break;
+     }
+     else if (key == "RINEX VERSION / TYPE") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       in >> _version;
+       if (value.indexOf("GLONASS") != -1) {
+         _glonass = true;
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/rinex/rnxobsfile.cpp bnc212/BNC_2.12.18/src/rinex/rnxobsfile.cpp
+--- bnc212_clean/BNC_2.12.18/src/rinex/rnxobsfile.cpp	2026-12-25 10:41:12.007186565 +0000
++++ bnc212/BNC_2.12.18/src/rinex/rnxobsfile.cpp	2026-12-25 10:31:36.949808269 +0000
+@@ -91,7 +91,7 @@
+       break;
+     }
+     else if (key == "RINEX VERSION / TYPE") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       in >> _version;
+     }
+     else if (key == "MARKER NAME") {
+@@ -117,14 +117,14 @@
+       _receiverVersion = line.mid(40,20).trimmed();
+     }
+     else if (key == "INTERVAL") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       in >> _interval;
+     }
+     else if (key == "COMMENT") {
+       _comments << line.mid(0,60).trimmed();
+     }
+     else if (key == "WAVELENGTH FACT L1/2") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       int wlFactL1 = 0;
+       int wlFactL2 = 0;
+       int numSat   = 0;
+@@ -148,42 +148,42 @@
+       }
+     }
+     else if (key == "APPROX POSITION XYZ") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       in >> _xyz[0] >> _xyz[1] >> _xyz[2];
+     }
+     else if (key == "ANTENNA: DELTA H/E/N") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       in >> _antNEU[2] >> _antNEU[1] >> _antNEU[0];
+     }
+     else if (key == "ANTENNA: DELTA X/Y/Z") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       in >> _antXYZ[0] >> _antXYZ[1] >> _antXYZ[2];
+     }
+     else if (key == "ANTENNA: B.SIGHT XYZ") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       in >> _antBSG[0] >> _antBSG[1] >> _antBSG[2];
+     }
+     else if (key == "# / TYPES OF OBSERV") {
+       if (_version == 0.0) {
+         _version = defaultRnxObsVersion2;
+       }
+-      QTextStream* in = new QTextStream(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream* in = new QTextStream(value.toLatin1(), QIODevice::ReadOnly);
+       int nTypes;
+       *in >> nTypes;
+-      char sys0 = _usedSystems[0].toAscii();
++      char sys0 = _usedSystems[0].toLatin1();
+       _obsTypes[sys0].clear();
+       for (int ii = 0; ii < nTypes; ii++) {
+         if (ii > 0 && ii % 9 == 0) {
+           line = stream->readLine(); ++numLines;
+           delete in;
+-          in = new QTextStream(line.left(60).toAscii(), QIODevice::ReadOnly);
++          in = new QTextStream(line.left(60).toLatin1(), QIODevice::ReadOnly);
+         }
+         QString hlp;
+         *in >> hlp;
+         _obsTypes[sys0].append(hlp);
+       }
+       for (int ii = 1; ii < _usedSystems.length(); ii++) {
+-        char sysI = _usedSystems[ii].toAscii();
++        char sysI = _usedSystems[ii].toLatin1();
+         _obsTypes[sysI] = _obsTypes[sys0];
+       }
+     }
+@@ -191,7 +191,7 @@
+       if (_version == 0.0) {
+         _version = defaultRnxObsVersion3;
+       }
+-      QTextStream* in = new QTextStream(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream* in = new QTextStream(value.toLatin1(), QIODevice::ReadOnly);
+       char sys;
+       int nTypes;
+       *in >> sys >> nTypes;
+@@ -200,7 +200,7 @@
+         if (ii > 0 && ii % 13 == 0) {
+           line = stream->readLine(); ++numLines;
+           delete in;
+-          in = new QTextStream(line.toAscii(), QIODevice::ReadOnly);
++          in = new QTextStream(line.toLatin1(), QIODevice::ReadOnly);
+         }
+         QString hlp;
+         *in >> hlp;
+@@ -212,14 +212,14 @@
+       delete in;
+     }
+     else if (key == "TIME OF FIRST OBS") {
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       int year, month, day, hour, min;
+       double sec;
+       in >> year >> month >> day >> hour >> min >> sec;
+       _startTime.set(year, month, day, hour, min, sec);
+     }
+     else if (key == "SYS / PHASE SHIFT"){
+-      QTextStream* in = new QTextStream(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream* in = new QTextStream(value.toLatin1(), QIODevice::ReadOnly);
+       char        sys;
+       QString     obstype;
+       double      shift;
+@@ -232,7 +232,7 @@
+           if (ii > 0 && ii % 10 == 0) {
+             line = stream->readLine(); ++numLines;
+             delete in;
+-            in = new QTextStream(line.left(60).toAscii(), QIODevice::ReadOnly);
++            in = new QTextStream(line.left(60).toLatin1(), QIODevice::ReadOnly);
+           }
+           *in >> sat;
+           satList.append(sat);
+@@ -242,7 +242,7 @@
+       _phaseShifts.insert(sys+obstype, QPair<double, QStringList>(shift, satList));
+     }
+     else if (key == "GLONASS COD/PHS/BIS"){
+-      QTextStream in(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream in(value.toLatin1(), QIODevice::ReadOnly);
+       for (int ii = 0; ii < 4; ii++) {
+         QString type;
+         double  value;
+@@ -252,14 +252,14 @@
+       }
+     }
+     else if (key == "GLONASS SLOT / FRQ #") {
+-      QTextStream* in = new QTextStream(value.toAscii(), QIODevice::ReadOnly);
++      QTextStream* in = new QTextStream(value.toLatin1(), QIODevice::ReadOnly);
+       int nSlots = 0;
+       *in >> nSlots;
+       for (int ii = 0; ii < nSlots; ii++) {
+         if (ii > 0 && ii % 8 == 0) {
+           line = stream->readLine(); ++numLines;
+           delete in;
+-          in = new QTextStream(line.left(60).toAscii(), QIODevice::ReadOnly);
++          in = new QTextStream(line.left(60).toLatin1(), QIODevice::ReadOnly);
+         }
+         QString sat;
+         int    slot;
+@@ -473,7 +473,7 @@
+           for (int iType = 0; iType < header.nTypes(sys); iType++) {
+             QString type = header.obsType(sys, iType, _version);
+             for (int jSys = 0; jSys < _usedSystems.length(); jSys++) {
+-              char thisSys  = _usedSystems[jSys].toAscii();
++              char thisSys  = _usedSystems[jSys].toLatin1();
+               if (!_obsTypes[thisSys].contains(type)) {
+                 _obsTypes[thisSys].push_back(type);
+               }
+@@ -489,7 +489,7 @@
+         QStringList hlp = useObsTypes->at(iType).split(":", QString::SkipEmptyParts);
+         if (hlp.size() == 2 && hlp[0].length() == 1) {
+           if (_version >= 3.0) {
+-            char    sys  = hlp[0][0].toAscii();
++            char    sys  = hlp[0][0].toLatin1();
+             QString type = t_rnxObsFile::type2to3(sys, hlp[1]);
+             if (!_obsTypes[sys].contains(type)) {
+               _obsTypes[sys].push_back(type);
+@@ -497,7 +497,7 @@
+           }
+           else {
+             for (int iSys = 0; iSys < _usedSystems.length(); iSys++) {
+-              char    sys  = _usedSystems[iSys].toAscii();
++              char    sys  = _usedSystems[iSys].toLatin1();
+               QString type = t_rnxObsFile::type3to2(sys, hlp[1]);
+               if (!_obsTypes[sys].contains(type)) {
+                 _obsTypes[sys].push_back(type);
+@@ -508,7 +508,7 @@
+       }
+       else {
+         for (int iSys = 0; iSys < _usedSystems.length(); iSys++) {
+-          char    sys  = _usedSystems[iSys].toAscii();
++          char    sys  = _usedSystems[iSys].toLatin1();
+           QString type = _version >= 3.0 ? t_rnxObsFile::type2to3(sys, useObsTypes->at(iType)) :
+                                            t_rnxObsFile::type3to2(sys, useObsTypes->at(iType));
+           if (!_obsTypes[sys].contains(type)) {
+@@ -957,7 +957,7 @@
+ 
+   QStringList strList;
+   if (_version < 3.0) {
+-    char sys0 = _usedSystems[0].toAscii();
++    char sys0 = _usedSystems[0].toLatin1();
+     QString hlp;
+     QTextStream(&hlp) << QString("%1").arg(_obsTypes[sys0].size(), 6);
+     for (int ii = 0; ii < _obsTypes[sys0].size(); ii++) {
+@@ -1152,7 +1152,7 @@
+       }
+     }
+ 
+-    QTextStream in(line.mid(1).toAscii(), QIODevice::ReadOnly);
++    QTextStream in(line.mid(1).toLatin1(), QIODevice::ReadOnly);
+ 
+     // Epoch Time
+     // ----------
+@@ -1172,7 +1172,7 @@
+     // ------------
+     for (int iSat = 0; iSat < numSat; iSat++) {
+       line = _stream->readLine();
+-      t_prn prn; prn.set(line.left(3).toAscii().data());
++      t_prn prn; prn.set(line.left(3).toLatin1().data());
+       _currEpo.rnxSat[iSat].prn = prn;
+       char sys = prn.system();
+       for (int iType = 0; iType < _header.nTypes(sys); iType++) {
+@@ -1223,7 +1223,7 @@
+       }
+     }
+ 
+-    QTextStream in(line.toAscii(), QIODevice::ReadOnly);
++    QTextStream in(line.toLatin1(), QIODevice::ReadOnly);
+ 
+     // Epoch Time
+     // ----------
+@@ -1254,7 +1254,7 @@
+         pos = 32;
+       }
+ 
+-      char sys = line.toAscii()[pos];
++      char sys = line.toLatin1()[pos];
+       if (sys == ' ') {
+         sys = 'G';
+       }
+@@ -1541,7 +1541,7 @@
+ ////////////////////////////////////////////////////////////////////////////
+ void t_rnxObsFile::setObsFromRnx(const t_rnxObsFile* rnxObsFile, const t_rnxObsFile::t_rnxEpo* epo,
+                                  const t_rnxObsFile::t_rnxSat& rnxSat, t_satObs& obs) {
+-  obs._staID = rnxObsFile->markerName().toAscii().constData();
++  obs._staID = rnxObsFile->markerName().toLatin1().constData();
+   obs._prn   = rnxSat.prn;
+   obs._time  = epo->tt;
+ 
+@@ -1568,7 +1568,7 @@
+     if (rnxSat.obs.contains(type)) {
+       const t_rnxObs& rnxObs = rnxSat.obs[type];
+       if (rnxObs.value != 0.0) {
+-        string type2ch(typeV3.mid(1).toAscii().data());
++        string type2ch(typeV3.mid(1).toLatin1().data());
+ 
+         t_frqObs* frqObs = 0;
+         for (unsigned iFrq = 0; iFrq < obs._obs.size(); iFrq++) {
+@@ -1583,7 +1583,7 @@
+           obs._obs.push_back(frqObs);
+         }
+ 
+-        switch( typeV3.toAscii().data()[0] ) {
++        switch( typeV3.toLatin1().data()[0] ) {
+         case 'C':
+           frqObs->_codeValid = true;
+           frqObs->_code      = rnxObs.value;
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/serial/win_qextserialport.cpp bnc212/BNC_2.12.18/src/serial/win_qextserialport.cpp
+--- bnc212_clean/BNC_2.12.18/src/serial/win_qextserialport.cpp	2026-12-25 10:41:12.008134700 +0000
++++ bnc212/BNC_2.12.18/src/serial/win_qextserialport.cpp	2026-12-25 10:31:36.951975982 +0000
+@@ -150,7 +150,7 @@
+         return isOpen();
+     if (!isOpen()) {
+         /*open the port*/
+-        Win_Handle=CreateFileA(port.toAscii(), GENERIC_READ|GENERIC_WRITE,
++        Win_Handle=CreateFileA(port.toLatin1(), GENERIC_READ|GENERIC_WRITE,
+                               FILE_SHARE_READ|FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+         if (Win_Handle!=INVALID_HANDLE_VALUE) {
+             /*set open mode*/
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/src.pri bnc212/BNC_2.12.18/src/src.pri
+--- bnc212_clean/BNC_2.12.18/src/src.pri	2026-12-25 10:41:12.008134700 +0000
++++ bnc212/BNC_2.12.18/src/src.pri	2026-12-25 10:33:22.670515334 +0000
+@@ -166,3 +166,7 @@
+ else {
+   message("No QtWebKit")
+ }
++
++# Qt5 build (added): Qt4's QtGui held the widget classes
++QT += widgets printsupport concurrent
++QMAKE_CXXFLAGS += -fPIC -isystem @QT_HEADERS@ -include @QT_HEADERS@/QtWidgets/QtWidgets -include @QT_HEADERS@/QtPrintSupport/QtPrintSupport -fpermissive -w
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/upload/bncrtnetuploadcaster.cpp bnc212/BNC_2.12.18/src/upload/bncrtnetuploadcaster.cpp
+--- bnc212_clean/BNC_2.12.18/src/upload/bncrtnetuploadcaster.cpp	2026-12-25 10:41:12.008660634 +0000
++++ bnc212/BNC_2.12.18/src/upload/bncrtnetuploadcaster.cpp	2026-12-25 10:31:36.946119893 +0000
+@@ -291,7 +291,7 @@
+ 
+   // Read first line (with epoch time)
+   // ---------------------------------
+-  QTextStream in(lines[0].toAscii());
++  QTextStream in(lines[0].toLatin1());
+   QString hlp;
+   int year, month, day, hour, min;
+   double sec;
+@@ -302,7 +302,7 @@
+   emit(newMessage(
+       "bncRtnetUploadCaster: decode " + QByteArray(epoTime.datestr().c_str())
+           + " " + QByteArray(epoTime.timestr().c_str()) + " "
+-          + _casterID.toAscii(), false));
++          + _casterID.toLatin1(), false));
+ 
+   struct SsrCorr::ClockOrbit co;
+   memset(&co, 0, sizeof(co));
+@@ -396,7 +396,7 @@
+     ColumnVector rtnClkSig; rtnClkSig.ReSize(3); rtnClkSig = 0.0; // [m, m/s, m/s²]
+     t_prn prn;
+ 
+-    QTextStream in(lines[ii].toAscii());
++    QTextStream in(lines[ii].toLatin1());
+     in >> key;
+ 
+     // non-satellite specific parameters
+@@ -427,7 +427,7 @@
+       continue;
+     }
+     // satellite specific parameters
+-    char sys = key.mid(0, 1).at(0).toAscii();
++    char sys = key.mid(0, 1).at(0).toLatin1();
+     int number = key.mid(1, 2).toInt();
+     int flags = 0;
+     if (sys == 'E') { // I/NAV
+@@ -568,7 +568,7 @@
+             in >> dummy;
+           }
+           emit(newMessage("                      RTNET format error: "
+-                          +  lines[ii].toAscii(), false));
++                          +  lines[ii].toLatin1(), false));
+         }
+       }
+ 
+diff -ruN -x .obj -x .moc -x '*.o' -x Makefile -x 'Makefile.*' -x '*.a' -x '*.so*' -x .qmake.stash -x 'moc_*' -x 'qrc_*' -x qwt -x qwtpolar -x bnc bnc212_clean/BNC_2.12.18/src/upload/bncuploadcaster.cpp bnc212/BNC_2.12.18/src/upload/bncuploadcaster.cpp
+--- bnc212_clean/BNC_2.12.18/src/upload/bncuploadcaster.cpp	2026-12-25 10:41:12.008660634 +0000
++++ bnc212/BNC_2.12.18/src/upload/bncuploadcaster.cpp	2026-12-25 10:31:36.946533225 +0000
+@@ -89,7 +89,7 @@
+       if (_outBuffer.size() > 0) {
+         _outSocket->write(_outBuffer);
+         _outSocket->flush();
+-        emit newBytes(_mountpoint.toAscii(), _outBuffer.size());
++        emit newBytes(_mountpoint.toLatin1(), _outBuffer.size());
+       }
+     }
+     if (_rate == 0) {
+@@ -139,13 +139,13 @@
+   if (!_outSocket->waitForConnected(timeOut)) {
+     delete _outSocket;
+     _outSocket = 0;
+-    emit(newMessage("Broadcaster: Connect timeout for " + _mountpoint.toAscii()
+-         + " (" + _outHost.toAscii() + ")", true));
++    emit(newMessage("Broadcaster: Connect timeout for " + _mountpoint.toLatin1()
++         + " (" + _outHost.toLatin1() + ")", true));
+     return;
+   }
+ 
+-  QByteArray msg = "SOURCE " + _password.toAscii() + " /" +
+-                   _mountpoint.toAscii() + "\r\n" +
++  QByteArray msg = "SOURCE " + _password.toLatin1() + " /" +
++                   _mountpoint.toLatin1() + "\r\n" +
+                    "Source-Agent: NTRIP BNC/" BNCVERSION "\r\n\r\n";
+ 
+   _outSocket->write(msg);
+@@ -157,12 +157,12 @@
+   if (ans.indexOf("OK") == -1) {
+     delete _outSocket;
+     _outSocket = 0;
+-    emit(newMessage("Broadcaster: Connection broken for " + _mountpoint.toAscii()
+-         + " (" + _outHost.toAscii() + ")", true));
++    emit(newMessage("Broadcaster: Connection broken for " + _mountpoint.toLatin1()
++         + " (" + _outHost.toLatin1() + ")", true));
+   }
+   else {
+-    emit(newMessage("Broadcaster: Connection opened for " + _mountpoint.toAscii()
+-         + " (" + _outHost.toAscii() + ")", true));
++    emit(newMessage("Broadcaster: Connection opened for " + _mountpoint.toLatin1()
++         + " (" + _outHost.toLatin1() + ")", true));
+     _sOpenTrial = 0;
+   }
+ }

@@ -16,7 +16,7 @@ Usage:
   ssr_text.py decode  IN.rtcm3 [-o OUT.txt]
   ssr_text.py encode  IN.txt   [-o OUT.rtcm3]
   ssr_text.py verify  IN.rtcm3            (decode, encode, compare)
-  ssr_text.py bnc     IN.rtcm3|IN.txt [-o OUT.ssr] [--ref TIME] [--staid NAME]
+  ssr_text.py bnc     IN.rtcm3|IN.txt [-o OUT.ssr] [--ref TIME] [--staid NAME] [--format 2.13|2.12]
                       (BNC ASCII correction file for BNC's post-processing PPP)
 """
 
@@ -734,8 +734,12 @@ def bnc_iod(m, sat):
 
 
 class BncAsciiWriter:
-    def __init__(self, out, staid, ref):
+    def __init__(self, out, staid, ref, version="2.13"):
         self.out, self.staid, self.ref = out, staid, ref
+        # BNC >= 2.13 writes orbit rates and clock terms 1, 2 in mm/s, mm/s^2;
+        # BNC 2.12 in m/s, m/s^2 and leaves out satellites without biases
+        self.rate = 1e3 if version == "2.13" else 1.0
+        self.v212 = version == "2.12"
         self.orb, self.clk, self.cb, self.pb, self.tec = {}, {}, {}, {}, {}
         self.iods, self.last_clk = {}, {}
         self.skipped = 0
@@ -813,17 +817,22 @@ class BncAsciiWriter:
         w("> ORBIT %s %d %d %s\n" % (bnc_time_str(t), lst[0][2], len(lst), self.staid))
         for prn, iod, ui, v in lst:
             w("%s %11d %10.4f %10.4f %10.4f    %10.4f %10.4f %10.4f\n"
-              % (prn, iod, v[0], v[1], v[2], v[3] * 1e3, v[4] * 1e3, v[5] * 1e3))
+              % (prn, iod, v[0], v[1], v[2], v[3] * self.rate, v[4] * self.rate, v[5] * self.rate))
 
     def write_clk(self, t, lst):
         w = self.out.write
         w("> CLOCK %s %d %d %s\n" % (bnc_time_str(t), lst[0][2], len(lst), self.staid))
         for prn, iod, ui, c in lst:
-            w("%s %11d %10.4f %10.4f %10.4f\n" % (prn, iod, c[0], c[1] * 1e3, c[2] * 1e3))
+            w("%s %11d %10.4f %10.4f %10.4f\n" % (prn, iod, c[0], c[1] * self.rate, c[2] * self.rate))
 
     def write_cb(self, t, lst):
         w = self.out.write
-        w("> CODE_BIAS %s %d %d %s\n" % (bnc_time_str(t), lst[0][1], len(lst), self.staid))
+        ui0 = lst[0][1]
+        if self.v212:
+            lst = [x for x in lst if x[2]]
+            if not lst:
+                return
+        w("> CODE_BIAS %s %d %d %s\n" % (bnc_time_str(t), ui0, len(lst), self.staid))
         for prn, ui, biases in lst:
             w("%s   %2d" % (prn, len(biases)))
             for code, val in biases:
@@ -856,8 +865,8 @@ class BncAsciiWriter:
                     w("".join(row) + "\n")
 
 
-def to_bnc_ascii(data, out, staid, ref):
-    wr = BncAsciiWriter(out, staid, ref)
+def to_bnc_ascii(data, out, staid, ref, version="2.13"):
+    wr = BncAsciiWriter(out, staid, ref, version)
     n = 0
     for kind, b in frames(data):
         if kind != "frame":
@@ -887,6 +896,9 @@ def main(argv=None):
                    "needed unless the file name is a BNC one (<mount>_S_<YYYYDDDHHMM>_...)")
     q.add_argument("--staid", help="mountpoint name written into the file "
                    "(default: from the file name)")
+    q.add_argument("--format", choices=("2.13", "2.12"), default="2.13",
+                   help="BNC version that reads the file: 2.13 and later use mm/s for orbit "
+                   "rates and clock terms, 2.12 uses m/s (default: 2.13)")
     a = p.parse_args(argv)
 
     if a.cmd == "bnc":
@@ -899,7 +911,7 @@ def main(argv=None):
             p.error("give --ref YYYY-MM-DD: the SSR epochs carry no week or date")
         out = open(a.output, "w", encoding="ascii") if a.output else sys.stdout
         try:
-            n, skipped = to_bnc_ascii(data, out, a.staid or staid_from_name(a.input), ref)
+            n, skipped = to_bnc_ascii(data, out, a.staid or staid_from_name(a.input), ref, a.format)
         finally:
             if a.output:
                 out.close()

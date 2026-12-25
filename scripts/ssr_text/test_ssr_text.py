@@ -151,6 +151,16 @@ class BncAscii(unittest.TestCase):
         self.assertEqual(times, sorted(times, key=lambda x: (x[:5], float(x[5]))))
         self.assertNotIn("URA", out)
 
+    def test_format_212(self):
+        import io
+        out = io.StringIO()
+        st.to_bnc_ascii(st.text_to_bytes(SAMPLE.splitlines()), out, "TEST0",
+                        st.parse_ref("2026-12-20 00:00:00"), "2.12")
+        lines = out.getvalue().splitlines()
+        # BNC 2.12: orbit rates in m/s, clock terms 1 and 2 in m/s, m/s^2
+        self.assertIn("G05          45     0.1234    -0.0400     0.0012        0.0001    -0.0000     0.0000", lines)
+        self.assertIn("G05          45    -1.2345     0.0000     0.0000", lines)
+
     def test_clock_needs_iod(self):
         out = self.convert("""MSG 1058 GPS CLOCK epoch=100 ui=0 mmi=0 iod=0 prov=0 sol=0
   SAT G01 c0=1.0000 c1=0.000000 c2=0.00000000
