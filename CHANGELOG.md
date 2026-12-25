@@ -1,4 +1,8 @@
 # Changelog
+## Unreleased
+- ADDED: Broadcast Corrections option 'Directory, raw' (key corrRawPath): received RTCM-SSR and IGS-SSR frames are saved unchanged, one file per stream, following the 'Interval' option
+- ADDED: scripts/ssr_text/ssr_text.py converts RTCM3 SSR files to plain text and back, bit for bit
+
 ## 2.13.7 (2026-31-07)
 - ADDED: PPP-AR Algorithm description is now part of BNCs help contents
 - ADDED: L1C/B (RINEX code: '1E') in QZSS Signal ID Mapping

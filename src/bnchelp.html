@@ -141,6 +141,7 @@ To help justify funding the development of BNC,<sup>&nbsp;</sup>we kindly ask us
 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 2.8.1 <a href="#corrdir">Directory, ASCII</a><br>
 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 2.8.2 <a href="#corrint">Interval</a><br>
 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 2.8.3 <a href="#corrport">Port</a><br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 2.8.4 <a href="#corrraw">Directory, raw</a><br>
 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 2.8.4 <a href="#corrwait">Wait for Full Corr Epoch</a><br>
 &nbsp; &nbsp; &nbsp; 2.9 <a href="#syncout"><b>Feed Engine</b></a><br>
 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; 2.9.1 <a href="#syncport">Port</a><br>
@@ -2987,6 +2988,18 @@ meaning that no Broadcast Correction output via IP port is generated.
 </p>
 <p>
 The output format is the same to the format used for saving Broadcast Corrections in a file.
+</p>
+
+<p><h4 id="corrraw">2.8.4 Directory, raw - optional</h4></p>
+<p>
+Specify a directory for saving the received SSR messages unchanged. BNC writes every RTCM-SSR
+(1057-1068, 1240-1270) and IGS-SSR (4076) frame of a stream, header and CRC included, into one file per stream:
+&lt;mountpoint&gt;_S_&lt;YYYYDDDHHMM&gt;_&lt;period&gt;_SSR.rtcm3. The file length follows the 'Interval' option.
+Files are always appended. If the specified directory does not exist, BNC will not create the files.
+The default is an empty option field, meaning that no raw SSR files are created.
+</p>
+<p>
+The script scripts/ssr_text/ssr_text.py converts these files into plain text and back.
 </p>
 <p>
 The source code for BNC comes with an example Perl script 'test_tcpip_client.pl' that allows to read

@@ -207,6 +207,7 @@ int main(int argc, char* argv[]) {
         "   corrPath {Directory for saving files in ASCII format [character string]}\n"
         "   corrIntr {File interval [character string: 1 min|2 min|5 min|10 min|15 min|30 min|1 hour|1 day]}\n"
         "   corrPort {Output port [integer number]}\n"
+        "   corrRawPath {Directory for saving received RTCM3 SSR messages unchanged [character string]}\n"
         "\n"
         "Feed Engine Panel keys:\n"
         "   outPort  {Output port, synchronized [integer number]}\n"

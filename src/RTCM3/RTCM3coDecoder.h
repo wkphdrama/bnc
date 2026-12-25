@@ -70,13 +70,18 @@ Q_OBJECT
   void setEpochTime();
   void sendResults();
   void reopen();
+  void reopenRaw();
+  void writeRaw(const char* buffer, int bufLen);
   void checkProviderID();
   bool corrIsOutOfRange(const SsrCorr::ClockOrbit::SatData& coSat);
 
   std::ofstream*                        _out;
+  std::ofstream*                        _rawOut;
   QString                               _staID;
   QString                               _fileNameSkl;
   QString                               _fileName;
+  QString                               _rawFileNameSkl;
+  QString                               _rawFileName;
   QByteArray                            _buffer;
   SsrCorr::ClockOrbit                   _clkOrb;
   SsrCorr::CodeBias                     _codeBias;

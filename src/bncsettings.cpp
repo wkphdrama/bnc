@@ -136,6 +136,7 @@ void bncSettings::reRead() {
         // Braodcast Corrections
         setValue_p("corrPath", "");
         setValue_p("corrIntr", "1 day");
+        setValue_p("corrRawPath", "");
         setValue_p("corrPort", "");
         // Feed Engine
         setValue_p("outPort", "");

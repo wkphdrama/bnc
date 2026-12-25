@@ -297,6 +297,10 @@ bncWindow::bncWindow() {
     _corrIntrComboBox->setCurrentIndex(bi);
   }
   _corrPortLineEdit = new QLineEdit(settings.value("corrPort").toString());
+  _corrRawPathLineEdit = new QLineEdit(settings.value("corrRawPath").toString());
+
+  connect(_corrRawPathLineEdit, SIGNAL(textChanged(const QString&)),
+          this, SLOT(slotBncTextChanged()));
 
   connect(_corrPathLineEdit, SIGNAL(textChanged(const QString&)),
           this, SLOT(slotBncTextChanged()));
@@ -901,7 +905,9 @@ bncWindow::bncWindow() {
   cLayout->addWidget(_corrIntrComboBox, 2, 1);
   cLayout->addWidget(new QLabel("Port"), 3, 0);
   cLayout->addWidget(_corrPortLineEdit, 3, 1);
-  cLayout->addWidget(new QLabel(""), 4, 1);
+  cLayout->addWidget(new QLabel("Directory, raw"), 4, 0);
+  cLayout->addWidget(_corrRawPathLineEdit, 4, 1, 1, 30);
+  cLayout->addWidget(new QLabel(""), 5, 1);
   cLayout->setRowStretch(7, 999);
   cgroup->setLayout(cLayout);
 
@@ -1568,6 +1574,7 @@ bncWindow::bncWindow() {
   // WhatsThis, Broadcast Corrections
   // --------------------------------
   _corrPathLineEdit->setWhatsThis(tr("<p>Specify a directory for saving Broadcast Ephemeris Correction files.</p><p>If the specified directory does not exist, BNC will not create the files. <i>[key: corrPath]</i></p>"));
+  _corrRawPathLineEdit->setWhatsThis(tr("<p>Specify a directory for saving the received RTCM3 SSR messages (RTCM-SSR and IGS-SSR) unchanged, one file per stream. Files are named &lt;mountpoint&gt;_S_&lt;YYYYDDDHHMM&gt;_&lt;period&gt;_SSR.rtcm3 and follow the 'Interval' option.</p><p>If the specified directory does not exist, BNC will not create the files. <i>[key: corrRawPath]</i></p>"));
   _corrIntrComboBox->setWhatsThis(tr("<p>Select the length of Broadcast Ephemeris Correction files. <i>[key: corrIntr]</i></p>"));
   _corrPortLineEdit->setWhatsThis(tr("<p>BNC can produce Broadcast Ephemeris Corrections on your local host through an IP port.</p><p>Specify a port number here to activate this function. <i>[key: corrPort]</i></p>"));
 
@@ -1841,6 +1848,7 @@ bncWindow::~bncWindow() {
   delete _ephOutPortLineEdit;
   delete _ephVersComboBox;
   delete _corrPathLineEdit;
+  delete _corrRawPathLineEdit;
   delete _corrIntrComboBox;
   delete _corrPortLineEdit;
   delete _outPortLineEdit;
@@ -2368,6 +2376,7 @@ void bncWindow::saveOptions() {
   // Broadcast Corrections
   settings.setValue("corrPath", _corrPathLineEdit->text());
   settings.setValue("corrIntr", _corrIntrComboBox->currentText());
+  settings.setValue("corrRawPath", _corrRawPathLineEdit->text());
   settings.setValue("corrPort", _corrPortLineEdit->text());
   // Feed Engine
   settings.setValue("outPort", _outPortLineEdit->text());
@@ -2552,7 +2561,7 @@ void bncWindow::startRealTime() {
     BNC_CORE->slotMessage("Panel 'RINEX Observations' active", true);
   if (!_ephPathLineEdit->text().isEmpty())
     BNC_CORE->slotMessage("Panel 'RINEX Ephemeris' active", true);
-  if (!_corrPathLineEdit->text().isEmpty())
+  if (!_corrPathLineEdit->text().isEmpty() || !_corrRawPathLineEdit->text().isEmpty())
     BNC_CORE->slotMessage("Panel 'Broadcast Corrections' active", true);
   if (!_outPortLineEdit->text().isEmpty())
     BNC_CORE->slotMessage("Panel 'Feed Engine' active", true);
@@ -2585,6 +2594,10 @@ void bncWindow::startRealTime() {
 
   QDir corrdir(settings.value("corrPath").toString());
   if (!corrdir.exists()) BNC_CORE->slotMessage("Cannot find Broadcast Corrections directory", true);
+
+  QString corrRawPath = settings.value("corrRawPath").toString();
+  if (!corrRawPath.isEmpty() && !QDir(corrRawPath).exists())
+    BNC_CORE->slotMessage("Cannot find Broadcast Corrections raw directory", true);
 
   QString advise_file = settings.value("adviseScript").toString();
   if (!advise_file.isEmpty()) {
@@ -2896,8 +2909,10 @@ void bncWindow::slotBncTextChanged() {
 
   // Broadcast Corrections
   // ---------------------
-  if (sender() == 0 || sender() == _corrPathLineEdit || sender() == _corrPortLineEdit) {
-    enable = !_corrPathLineEdit->text().isEmpty() || !_corrPortLineEdit->text().isEmpty();
+  if (sender() == 0 || sender() == _corrPathLineEdit || sender() == _corrPortLineEdit ||
+      sender() == _corrRawPathLineEdit) {
+    enable = !_corrPathLineEdit->text().isEmpty() || !_corrPortLineEdit->text().isEmpty() ||
+             !_corrRawPathLineEdit->text().isEmpty();
     enableWidget(enable, _corrIntrComboBox);
   }
 

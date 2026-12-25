@@ -150,6 +150,7 @@ private:
     QLineEdit* _rnxSkelPathLineEdit;
     QLineEdit* _ephPathLineEdit;
     QLineEdit* _corrPathLineEdit;
+    QLineEdit* _corrRawPathLineEdit;
     QLineEdit* _miscMountLineEdit;
     QLineEdit* _miscPortLineEdit;
 

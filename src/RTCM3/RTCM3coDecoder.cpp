@@ -69,6 +69,18 @@ RTCM3coDecoder::RTCM3coDecoder(const QString& staID) {
   }
   _out = 0;
 
+  // Raw SSR Output (RTCM3 frames as received)
+  // -----------------------------------------
+  QString rawPath = settings.value("corrRawPath").toString();
+  if (!rawPath.isEmpty()) {
+    expandEnvVar(rawPath);
+    if ( rawPath.length() > 0 && rawPath[rawPath.length()-1] != QDir::separator() ) {
+      rawPath += QDir::separator();
+    }
+    _rawFileNameSkl = rawPath + staID;
+  }
+  _rawOut = 0;
+
   connect(this, SIGNAL(newOrbCorrections(QList<t_orbCorr>)),
           BNC_CORE, SLOT(slotNewOrbCorrections(QList<t_orbCorr>)));
 
@@ -104,6 +116,7 @@ RTCM3coDecoder::RTCM3coDecoder(const QString& staID) {
 ////////////////////////////////////////////////////////////////////////////
 RTCM3coDecoder::~RTCM3coDecoder() {
   delete _out;
+  delete _rawOut;
   delete _ssrCorr;
   _IODs.clear();
   _orbCorrections.clear();
@@ -162,11 +175,66 @@ void RTCM3coDecoder::reopen() {
   }
 }
 
+// Reopen Raw SSR Output File
+////////////////////////////////////////////////////////////////////////
+void RTCM3coDecoder::reopenRaw() {
+
+  if (_rawFileNameSkl.isEmpty()) {
+    return;
+  }
+
+  bncSettings settings;
+
+  QDateTime datTim = currentDateAndTimeGPS();
+
+  QString hlpStr = bncRinex::nextEpochStr(datTim,
+                                    settings.value("corrIntr").toString(), 3);
+
+  QString fileNameHlp = _rawFileNameSkl +
+                    "_S_" +
+                    QString("%1").arg(datTim.date().year()) +
+                    QString("%1").arg(datTim.date().dayOfYear(), 3, 10, QChar('0')) +
+                    hlpStr +
+                    "_SSR.rtcm3";
+
+  if (_rawFileName == fileNameHlp) {   // same file (or failed to open: retry next interval)
+    return;
+  }
+  _rawFileName = fileNameHlp;
+
+  delete _rawOut;
+  // Raw files are always appended: a restart must not truncate data already saved
+  _rawOut = new ofstream( _rawFileName.toLatin1().data(),
+                          ios_base::out | ios_base::app | ios_base::binary );
+  if (!_rawOut->is_open()) {
+    emit newMessage("RTCM3coDecoder: cannot open raw SSR file " + _rawFileName.toLatin1(), true);
+    delete _rawOut;
+    _rawOut = 0;
+  }
+}
+
+// Write received RTCM3 SSR bytes unchanged
+////////////////////////////////////////////////////////////////////////
+void RTCM3coDecoder::writeRaw(const char* buffer, int bufLen) {
+
+  if (_rawFileNameSkl.isEmpty() || bufLen <= 0) {
+    return;
+  }
+  reopenRaw();
+  if (_rawOut) {
+    _rawOut->write(buffer, bufLen);
+    _rawOut->flush();
+  }
+}
+
 //
 ////////////////////////////////////////////////////////////////////////////
 t_irc RTCM3coDecoder::Decode(char* buffer, int bufLen, vector<string>& errmsg) {
 
   errmsg.clear();
+
+  // RTCM3Decoder passes exactly one complete SSR frame (header + payload + CRC)
+  writeRaw(buffer, bufLen);
 
   _buffer.append(QByteArray(buffer,bufLen));
 
