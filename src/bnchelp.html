@@ -2999,7 +2999,9 @@ Files are always appended. If the specified directory does not exist, BNC will n
 The default is an empty option field, meaning that no raw SSR files are created.
 </p>
 <p>
-The script scripts/ssr_text/ssr_text.py converts these files into plain text and back.
+The script scripts/ssr_text/ssr_text.py converts these files into plain text and back. Its command 'bnc'
+writes them as Broadcast Correction files in BNC's ASCII format, which can be used as 'Corrections file' for
+post processing PPP.
 </p>
 <p>
 The source code for BNC comes with an example Perl script 'test_tcpip_client.pl' that allows to read

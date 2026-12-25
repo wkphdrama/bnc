@@ -13,6 +13,7 @@ BNC 的 **Broadcast Corrections → Directory, raw**（設定鍵 `corrRawPath`�
 python3 ssr_text.py decode IN.rtcm3 -o OUT.txt     # RTCM3 -> 文字
 python3 ssr_text.py encode IN.txt   -o OUT.rtcm3   # 文字 -> RTCM3
 python3 ssr_text.py verify IN.rtcm3                # 轉成文字再轉回，與原檔比對
+python3 ssr_text.py bnc    IN.rtcm3 -o OUT.ssr --ref 2025-04-01   # 轉成 BNC ASCII 改正檔
 python3 test_ssr_text.py [FILE.rtcm3 ...]          # 測試；可附上實際檔案一起測
 ```
 
@@ -94,3 +95,44 @@ HEX d300133ed7d3...  # RTCM3 message 1005
   - BNC 用標準寫法解這種訊息，會得到錯誤的 BDS 軌道改正。
 - `tail=<bits>:<hex>`：訊息結尾的填充位元不是 0 時，記下原值，讓還原結果逐位元相同。
 - `len=<bytes>`：只用在手寫文字檔，在訊息後補 0 到指定長度。解碼時不會產生這個欄位。
+
+## 轉成 BNC ASCII 改正檔（`bnc`）
+
+BNC 的後處理 PPP（PPP 面板 → Data source「RINEX Files」→「Corrections file」，設定鍵 `PPP/corrFile`）
+只讀 BNC 自己的 ASCII 改正檔，不讀 RTCM3。`bnc` 指令把 RTCM3 SSR 檔，或本程式的文字檔，
+轉成這種格式：
+
+```bash
+python3 ssr_text.py bnc MOUNT_S_20250910000_01H_SSR.rtcm3 -o MOUNT.ssr       # BNC 原始 SSR 檔：日期取自檔名
+python3 ssr_text.py bnc madoca.rtcm3 -o madoca.ssr --ref 2025-04-01 --staid MADOCA
+```
+
+**參數**
+- `--ref`：資料的大約 GPS 時間。SSR 訊息只帶週內秒（GLONASS 是日內秒），沒有週數和日期，所以必須提供。
+  - BNC「Directory, raw」產生的檔名含日期時間，可以省略。
+  - 每則訊息取最接近目前參考時間的那一週（或那一天），再把參考時間往前推，所以長檔案跨週也沒問題。
+- `--staid`：寫在 epoch 行最後的掛載點名稱。預設取自檔名。
+
+**換算規則**照 BNC 2.13.7 的 `RTCM3coDecoder::setEpochTime()`、`sendResults()` 和 `satObs.cpp` 的寫檔函式：
+- 時間：
+  - GLONASS RTCM-SSR 的日內秒是莫斯科時間，換算方式為減 3 小時再加閏秒。
+  - GLONASS IGS-SSR 的週內秒是 UTC，加閏秒。
+  - BDS 加 14 秒。
+  - 輸出一律是 GPS 時間。
+- 軌道速率、時鐘的一次和二次項以 mm/s、mm/s² 寫出。
+- 時鐘只寫出 IOD 已知的衛星，IOD 取自先前收到的軌道或合併訊息。
+- 高頻時鐘（HR）加到該衛星最後一筆時鐘改正上。
+- 碼偏差與相位偏差用 BNC 的訊號代碼表。這張表是編譯 BNC 的 `codeTypeToRnxType()` 產生的，BNC 不認得的訊號一樣略過。
+- 超出範圍的軌道或時鐘（`corrIsOutOfRange()`）略過，URA 訊息不寫出，這兩點都和 BNC 相同。
+- 同一 epoch 的多則 VTEC 訊息合成一個多層區塊，和 BNC 相同。
+
+**與 BNC 即時寫檔的差異**：BNC 收到較晚 epoch 的訊息時，會先寫出較早的 epoch。所以晚到的同 epoch 訊息會另起一個區塊，時間順序也會倒退；例如 BDS 的 epoch 比 GPS 晚 14 秒，就會造成這種情況。這裡改成全部讀完再依時間排序輸出，同一 epoch 同一類型只有一個區塊，最後一個 epoch 也會寫出。
+
+**驗證**：我用 BNC 自己的 `satObs.cpp` 讀檔函式（`readEpoLine` / `readEpoch`）讀入輸出檔，再用 BNC 的 `writeEpoch` 寫回，兩份檔逐位元組相同。測過的資料有：
+- MADOCA 樣本：2068 個區塊，涵蓋軌道、時鐘、碼偏差、相位偏差。
+- 測試樣本：另含高頻時鐘、VTEC 和 IGS-SSR。
+
+**注意**
+- BNC 的 VTEC 讀檔函式無法讀回兩層以上的 VTEC 區塊：讀完一層矩陣後，下一層的標頭行會讀錯。BNC 自己寫的檔也一樣。單層 VTEC 沒有這個問題。
+- `layout=rtklib` 的 BDS 軌道會用 24 bits 的 `iodcrc` 當 IOD 寫出。BNC 拿 `(toc/720) mod 240` 去比對 BDS 星曆，但 RTKLIB / MADOCALIB 編碼器在這個欄位放的值不一定是這個定義。若 BNC 找不到對應的星曆，BDS 改正就不會被使用。
+- 只轉換 SSR。觀測檔和導航檔仍要另外準備 RINEX。

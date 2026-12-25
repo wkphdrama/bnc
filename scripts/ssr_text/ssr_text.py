@@ -16,10 +16,15 @@ Usage:
   ssr_text.py decode  IN.rtcm3 [-o OUT.txt]
   ssr_text.py encode  IN.txt   [-o OUT.rtcm3]
   ssr_text.py verify  IN.rtcm3            (decode, encode, compare)
+  ssr_text.py bnc     IN.rtcm3|IN.txt [-o OUT.ssr] [--ref TIME] [--staid NAME]
+                      (BNC ASCII correction file for BNC's post-processing PPP)
 """
 
 import argparse
+import datetime
 import math
+import os
+import re
 import sys
 
 FORMAT_LINE = "# BNC SSR text v1"
@@ -602,6 +607,269 @@ def bytes_to_text(data):
     return "\n".join(lines) + "\n"
 
 
+
+# --------------------------------------------------------------------------
+# BNC ASCII correction file ("Directory, ASCII" format, read by PPP/corrFile)
+#
+# Follows RTCM3coDecoder::setEpochTime/sendResults and the writeEpoch
+# functions of satObs.cpp in BNC 2.13.7:
+#  - clock corrections are written only for satellites whose IOD is known
+#    from an earlier orbit or combined message;
+#  - a high-rate clock is added to the last clock correction of the satellite;
+#  - code and phase biases are written with BNC's signal code table;
+#    signals that BNC does not know are left out, as BNC does;
+#  - URA messages are not written (BNC does not write them either).
+# Unlike BNC's real-time writer, which writes an epoch as soon as a message
+# with a later epoch arrives (so late messages, e.g. BDS epochs 14 s ahead,
+# split epochs and break the time order), the file is written at the end,
+# sorted by epoch, one block per epoch and type, the last epoch included.
+# --------------------------------------------------------------------------
+# signal identifier -> RINEX code, generated from BNC's codeTypeToRnxType()
+RTCM_CODES = {
+    "G": {0: "1C", 1: "1P", 2: "1W", 5: "2C", 6: "2D", 7: "2S", 8: "2L", 9: "2X", 10: "2P", 11: "2W", 14: "5I", 15: "5Q", 18: "1L", 19: "1X"},
+    "R": {0: "1C", 1: "1P", 2: "2C", 3: "2P", 4: "4A", 5: "4B", 6: "4X", 7: "6A", 8: "6B", 9: "6X", 10: "3I", 11: "3Q", 12: "3X"},
+    "E": {0: "1A", 1: "1B", 2: "1C", 3: "1X", 4: "1Z", 5: "5I", 6: "5Q", 7: "5X", 8: "7I", 9: "7Q", 10: "7X", 11: "8I", 12: "8Q", 13: "8X", 14: "6A", 15: "6B", 16: "6C", 17: "6X", 18: "6Z"},
+    "J": {0: "1C", 1: "1S", 2: "1L", 3: "2S", 4: "2L", 5: "2X", 6: "5I", 7: "5Q", 8: "5X", 9: "6S", 10: "6L", 11: "6X", 12: "1X", 13: "1Z", 14: "5D", 15: "5P", 16: "5Z", 17: "6E", 18: "6Z"},
+    "S": {0: "1C", 1: "5I", 2: "5Q", 3: "5X"},
+    "C": {0: "2I", 1: "2Q", 2: "2X", 3: "6I", 4: "6Q", 5: "6X", 6: "7I", 7: "7Q", 8: "7X", 9: "1D", 10: "1P", 11: "1X", 12: "5D", 13: "5P", 14: "5X"},
+}
+IGS_CODES = {
+    "G": {0: "1C", 1: "1P", 2: "1W", 3: "1S", 4: "1L", 5: "2C", 6: "2D", 7: "2S", 8: "2L", 10: "2P", 11: "2W", 14: "5I", 15: "5Q"},
+    "R": {0: "1C", 1: "1P", 2: "2C", 3: "2P", 4: "4A", 5: "4B", 6: "6A", 7: "6B", 8: "3I", 9: "3Q"},
+    "E": {0: "1A", 1: "1B", 2: "1C", 5: "5I", 6: "5Q", 8: "7I", 9: "7Q", 14: "6A", 15: "6B", 16: "6C"},
+    "J": {0: "1C", 1: "1S", 2: "1L", 3: "2S", 4: "2L", 6: "5I", 7: "5Q", 9: "6S", 10: "6L", 17: "6E"},
+    "S": {0: "1C", 1: "5I", 2: "5Q"},
+    "C": {0: "2I", 1: "2Q", 3: "6I", 4: "6Q", 6: "7I", 7: "7Q", 9: "1D", 10: "1P", 12: "5D", 13: "5P", 15: "1A", 18: "6A"},
+}
+
+# GPS-UTC leap seconds: (first day in effect, seconds)
+LEAPS = [((1981, 7, 1), 1), ((1982, 7, 1), 2), ((1983, 7, 1), 3), ((1985, 7, 1), 4),
+         ((1988, 1, 1), 5), ((1990, 1, 1), 6), ((1991, 1, 1), 7), ((1992, 7, 1), 8),
+         ((1993, 7, 1), 9), ((1994, 7, 1), 10), ((1996, 1, 1), 11), ((1997, 7, 1), 12),
+         ((1999, 1, 1), 13), ((2006, 1, 1), 14), ((2009, 1, 1), 15), ((2012, 7, 1), 16),
+         ((2015, 7, 1), 17), ((2017, 1, 1), 18)]
+GPS_EPOCH = datetime.datetime(1980, 1, 6)
+WEEK = 604800
+DAY = 86400
+
+
+def leap_seconds(t):
+    d = (GPS_EPOCH + datetime.timedelta(seconds=t)).date()
+    ls = 0
+    for (y, m, dd), n in LEAPS:
+        if d >= datetime.date(y, m, dd):
+            ls = n
+    return ls
+
+
+def nearest(value, period, ref):
+    """value + k*period closest to ref."""
+    return value + round((ref - value) / period) * period
+
+
+def parse_ref(text):
+    for f in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            return (datetime.datetime.strptime(text, f) - GPS_EPOCH).total_seconds()
+        except ValueError:
+            pass
+    raise ValueError("--ref must look like YYYY-MM-DD [HH:MM:SS] (GPS time)")
+
+
+def ref_from_name(path):
+    """Approximate GPS time from a BNC file name: <mount>_S_<YYYYDDD><HHMM>_..."""
+    m = re.search(r"_S_(\d{4})(\d{3})(\d{2})(\d{2})", os.path.basename(path))
+    if not m:
+        return None
+    y, doy, hh, mm = (int(x) for x in m.groups())
+    t = datetime.datetime(y, 1, 1) + datetime.timedelta(days=doy - 1, hours=hh, minutes=mm)
+    return (t - GPS_EPOCH).total_seconds()
+
+
+def staid_from_name(path):
+    base = os.path.basename(path)
+    if "_S_" in base:
+        return base.split("_S_")[0]
+    return base.split(".")[0]
+
+
+def epoch_gps(m, ref):
+    """GPS time (s since 1980-01-06) of a message, as BNC's setEpochTime does."""
+    v = m["head"]["epoch"]
+    sys_ = m["sys"]
+    if sys_ == "GLO":
+        if m["igs"]:   # IGS-SSR: seconds of week, UTC
+            return nearest(v + leap_seconds(ref), WEEK, ref)
+        # RTCM-SSR: GLONASS time of day (UTC + 3 h)
+        return nearest(v - 3 * 3600 + leap_seconds(ref), DAY, ref)
+    if sys_ == "BDS":
+        return nearest((v + 14) % WEEK, WEEK, ref)
+    return nearest(v, WEEK, ref)     # GPS, Galileo, QZSS, SBAS and VTEC
+
+
+def bnc_time_str(t):
+    """bncTime::datestr(' ') + ' ' + timestr(1, ' ')"""
+    d = GPS_EPOCH + datetime.timedelta(seconds=round(t * 10) / 10)
+    sec = d.second + d.microsecond / 1e6
+    return "%04d %02d %02d %02d %02d %04.1f" % (d.year, d.month, d.day, d.hour, d.minute, sec)
+
+
+def out_of_range(m, sat):
+    """RTCM3coDecoder::corrIsOutOfRange (values in m, m/s, m/s^2)."""
+    v = {k: 0.0 for k in ("c0", "c1", "c2", "dr", "da", "dc", "ddr", "dda", "ddc")}
+    for f in ORBIT + CLOCK:
+        if f[0] in sat:
+            v[f[0]] = sat[f[0]] * f[3]
+    c2max = 1.3421772 if m["igs"] else 1.34217726
+    return (abs(v["c0"]) > 209.7151 or abs(v["c1"]) > 1.048575 or abs(v["c2"]) > c2max or
+            abs(v["dr"]) > 209.7151 or abs(v["da"]) > 209.7148 or abs(v["dc"]) > 209.7148 or
+            abs(v["ddr"]) > 1.048575 or abs(v["dda"]) > 1.048572 or abs(v["ddc"]) > 1.048572)
+
+
+def bnc_iod(m, sat):
+    if m["igs"] or m["sys"] != "BDS":
+        return sat["iod"]
+    # BDS: the 8-bit IOD (standard layout) or the 24-bit IOD CRC (RTKLIB layout)
+    return sat["iodcrc"] if m["layout"] == "rtklib" else sat["iod"]
+
+
+class BncAsciiWriter:
+    def __init__(self, out, staid, ref):
+        self.out, self.staid, self.ref = out, staid, ref
+        self.orb, self.clk, self.cb, self.pb, self.tec = {}, {}, {}, {}, {}
+        self.iods, self.last_clk = {}, {}
+        self.skipped = 0
+
+    def add(self, m):
+        if m["kind"] == "URA":
+            return
+        if m["kind"] == "VTEC":
+            if not m["layers"]:
+                return
+        elif not m["sats"]:
+            return              # BNC: no epoch time, message ignored
+        t = epoch_gps(m, self.ref)
+        self.ref = t
+        ui = m["head"]["ui"]
+        kind, letter = m["kind"], SYS_LETTER.get(m["sys"], "")
+        sc = lambda f, sat: sat[f[0]] * f[3]
+        if kind in ("ORBIT", "CLOCK", "COMBINED", "HR"):
+            for sat in m["sats"]:
+                if out_of_range(m, sat):
+                    self.skipped += 1
+                    continue
+                prn = "%s%02d" % (letter, sat["id"])
+                if kind in ("ORBIT", "COMBINED"):
+                    iod = bnc_iod(m, sat)
+                    vals = [sat[f[0]] * f[3] for f in ORBIT]
+                    self.orb.setdefault(t, []).append((prn, iod, ui, vals))
+                    self.iods[prn] = iod
+                if kind in ("CLOCK", "COMBINED"):
+                    c = [sat[f[0]] * f[3] for f in CLOCK]
+                    self.last_clk[prn] = c
+                    if prn in self.iods:
+                        self.clk.setdefault(t, []).append((prn, self.iods[prn], ui, c))
+                if kind == "HR" and prn in self.last_clk:
+                    c = list(self.last_clk[prn])
+                    c[0] += sc(HRCLK[0], sat)
+                    if prn in self.iods:
+                        self.clk.setdefault(t, []).append((prn, self.iods[prn], ui, c))
+        elif kind in ("CBIAS", "PBIAS"):
+            table = (IGS_CODES if m["igs"] else RTCM_CODES)[letter]
+            for sat in m["sats"]:
+                prn = "%s%02d" % (letter, sat["id"])
+                biases = []
+                for b in sat["biases"]:
+                    code = table.get(b["sig"])
+                    if code is None:
+                        continue
+                    if kind == "CBIAS":
+                        biases.append((code, b["b"] * CBIAS_ONE[1][3]))
+                    else:
+                        biases.append((code, b["b"] * PBIAS_ONE[4][3], b["int"], b["wl"], b["disc"]))
+                if kind == "CBIAS":
+                    self.cb.setdefault(t, []).append((prn, ui, biases))
+                else:
+                    yaw = sat["yaw"] * PBIAS_SAT[0][3]
+                    rate = sat["yawrate"] * PBIAS_SAT[1][3]
+                    self.pb.setdefault(t, []).append(
+                        (prn, ui, m["head"]["disp"], m["head"]["mw"], yaw, rate, biases))
+        elif kind == "VTEC":
+            # BNC appends the layers of every VTEC message with the same epoch
+            layers = self.tec[t][1] if t in self.tec else []
+            self.tec[t] = (ui, layers + m["layers"])
+
+    def flush(self):
+        stores = ((self.orb, self.write_orb), (self.clk, self.write_clk),
+                  (self.cb, self.write_cb), (self.pb, self.write_pb),
+                  (self.tec, self.write_tec))
+        for t in sorted(set().union(*(st for st, _ in stores))):
+            for store, write in stores:
+                if t in store:
+                    write(t, store.pop(t))
+
+    def write_orb(self, t, lst):
+        w = self.out.write
+        w("> ORBIT %s %d %d %s\n" % (bnc_time_str(t), lst[0][2], len(lst), self.staid))
+        for prn, iod, ui, v in lst:
+            w("%s %11d %10.4f %10.4f %10.4f    %10.4f %10.4f %10.4f\n"
+              % (prn, iod, v[0], v[1], v[2], v[3] * 1e3, v[4] * 1e3, v[5] * 1e3))
+
+    def write_clk(self, t, lst):
+        w = self.out.write
+        w("> CLOCK %s %d %d %s\n" % (bnc_time_str(t), lst[0][2], len(lst), self.staid))
+        for prn, iod, ui, c in lst:
+            w("%s %11d %10.4f %10.4f %10.4f\n" % (prn, iod, c[0], c[1] * 1e3, c[2] * 1e3))
+
+    def write_cb(self, t, lst):
+        w = self.out.write
+        w("> CODE_BIAS %s %d %d %s\n" % (bnc_time_str(t), lst[0][1], len(lst), self.staid))
+        for prn, ui, biases in lst:
+            w("%s   %2d" % (prn, len(biases)))
+            for code, val in biases:
+                w("   %s %10.4f" % (code, val))
+            w("\n")
+
+    def write_pb(self, t, lst):
+        w = self.out.write
+        w("> PHASE_BIAS %s %d %d %s\n" % (bnc_time_str(t), lst[0][1], len(lst), self.staid))
+        w(" %d   %d\n" % (lst[0][2], lst[0][3]))
+        for prn, ui, disp, mw, yaw, rate, biases in lst:
+            w("%s %12.8f %12.8f   %2d" % (prn, yaw, rate, len(biases)))
+            for code, val, fix, wl, jump in biases:
+                w("   %s %10.4f %3d %3d %3d" % (code, val, fix, wl, jump))
+            w("\n")
+
+    def write_tec(self, t, item):
+        ui, layers = item
+        w = self.out.write
+        w("> VTEC %s %d %d %s\n" % (bnc_time_str(t), ui, len(layers), self.staid))
+        for i, lay in enumerate(layers, 1):
+            deg, order = lay["deg"], lay["ord"]
+            w("%2d %2d %2d %10.1f\n" % (i, deg, order, lay["h"] * VTEC_LAYER[0][3]))
+            for cs in ("C", "S"):
+                for d in range(deg + 1):
+                    row = []
+                    for o in range(order + 1):
+                        raw = lay[cs][d][o] if o <= d else None
+                        row.append("%10.4f " % ((raw or 0) * COEF[3]))
+                    w("".join(row) + "\n")
+
+
+def to_bnc_ascii(data, out, staid, ref):
+    wr = BncAsciiWriter(out, staid, ref)
+    n = 0
+    for kind, b in frames(data):
+        if kind != "frame":
+            continue
+        m = decode_payload(b[3:-3])
+        if m is None:
+            continue
+        wr.add(m)
+        n += 1
+    wr.flush()
+    return n, wr.skipped
+
 # --------------------------------------------------------------------------
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -612,7 +880,34 @@ def main(argv=None):
         q.add_argument("-o", "--output", help="output file (default: stdout)")
     q = sub.add_parser("verify", help="decode and encode again, compare with the input")
     q.add_argument("input")
+    q = sub.add_parser("bnc", help="RTCM3 SSR (or its text) -> BNC ASCII correction file")
+    q.add_argument("input")
+    q.add_argument("-o", "--output", help="output file (default: stdout)")
+    q.add_argument("--ref", help="approximate GPS time of the data, YYYY-MM-DD [HH:MM:SS]; "
+                   "needed unless the file name is a BNC one (<mount>_S_<YYYYDDDHHMM>_...)")
+    q.add_argument("--staid", help="mountpoint name written into the file "
+                   "(default: from the file name)")
     a = p.parse_args(argv)
+
+    if a.cmd == "bnc":
+        with open(a.input, "rb") as f:
+            data = f.read()
+        if data.startswith(FORMAT_LINE.encode()):
+            data = text_to_bytes(data.decode("ascii").splitlines())
+        ref = parse_ref(a.ref) if a.ref else ref_from_name(a.input)
+        if ref is None:
+            p.error("give --ref YYYY-MM-DD: the SSR epochs carry no week or date")
+        out = open(a.output, "w", encoding="ascii") if a.output else sys.stdout
+        try:
+            n, skipped = to_bnc_ascii(data, out, a.staid or staid_from_name(a.input), ref)
+        finally:
+            if a.output:
+                out.close()
+        msg = "%d SSR messages converted" % n
+        if skipped:
+            msg += ", %d satellite entries out of range (left out, as BNC does)" % skipped
+        print(msg, file=sys.stderr)
+        return 0
 
     if a.cmd == "decode":
         with open(a.input, "rb") as f:

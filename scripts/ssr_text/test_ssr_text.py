@@ -121,6 +121,58 @@ class RoundTrip(unittest.TestCase):
                 st.text_to_bytes([bad])
 
 
+class BncAscii(unittest.TestCase):
+
+    def convert(self, text, ref="2026-12-20 00:00:00"):
+        import io
+        out = io.StringIO()
+        st.to_bnc_ascii(st.text_to_bytes(text.splitlines()), out, "TEST0", st.parse_ref(ref))
+        return out.getvalue()
+
+    def test_sample(self):
+        out = self.convert(SAMPLE)
+        lines = out.splitlines()
+        heads = [l for l in lines if l.startswith(">")]
+        self.assertIn("> ORBIT 2026 12 17 00 00 00.0 2 6 TEST0", heads)
+        # GLONASS RTCM-SSR: time of day in Moscow time -> GPS time
+        self.assertIn("> ORBIT 2026 12 16 21 00 17.0 1 1 TEST0", heads)
+        # BDS: BDT + 14 s
+        self.assertIn("> ORBIT 2026 12 17 00 00 14.0 2 2 TEST0", heads)
+        # high-rate clock added to the last clock, IOD from the orbit
+        self.assertIn("G05          45    -1.2222     0.0100     0.0000", lines)
+        # orbit rates in mm/s
+        self.assertIn("G05          45     0.1234    -0.0400     0.0012        0.1230    -0.0080     0.0040", lines)
+        self.assertIn("E11    2   1C    -1.2300   5X    40.9500", lines)
+        self.assertIn("E11 359.29687500  -0.02197266    1   1C    -0.1234   1   2  15", lines)
+        # two VTEC messages of one epoch: one block with two layers, as in BNC
+        self.assertIn("> VTEC 2026 12 17 00 00 00.0 5 2 TEST0", heads)
+        # epochs in time order
+        times = [h.split()[2:8] for h in heads]
+        self.assertEqual(times, sorted(times, key=lambda x: (x[:5], float(x[5]))))
+        self.assertNotIn("URA", out)
+
+    def test_clock_needs_iod(self):
+        out = self.convert("""MSG 1058 GPS CLOCK epoch=100 ui=0 mmi=0 iod=0 prov=0 sol=0
+  SAT G01 c0=1.0000 c1=0.000000 c2=0.00000000
+MSG 1057 GPS ORBIT epoch=105 ui=0 mmi=0 refd=0 iod=0 prov=0 sol=0
+  SAT G01 iod=9 dr=0.0000 da=0.0000 dc=0.0000 ddr=0.000000 dda=0.000000 ddc=0.000000
+MSG 1058 GPS CLOCK epoch=110 ui=0 mmi=0 iod=0 prov=0 sol=0
+  SAT G01 c0=2.0000 c1=0.000000 c2=0.00000000
+""")
+        self.assertEqual(out.count("> CLOCK"), 1)
+        self.assertIn("G01           9     2.0000", out)
+
+    def test_week_rollover(self):
+        out = self.convert("""MSG 1058 GPS CLOCK epoch=604795 ui=0 mmi=0 iod=0 prov=0 sol=0
+MSG 1057 GPS ORBIT epoch=604795 ui=0 mmi=0 refd=0 iod=0 prov=0 sol=0
+  SAT G01 iod=9 dr=0.0000 da=0.0000 dc=0.0000 ddr=0.000000 dda=0.000000 ddc=0.000000
+MSG 1057 GPS ORBIT epoch=5 ui=0 mmi=0 refd=0 iod=0 prov=0 sol=0
+  SAT G01 iod=9 dr=0.0000 da=0.0000 dc=0.0000 ddr=0.000000 dda=0.000000 ddc=0.000000
+""", ref="2026-12-19 23:00:00")
+        self.assertIn("> ORBIT 2026 12 19 23 59 55.0", out)
+        self.assertIn("> ORBIT 2026 12 20 00 00 05.0", out)
+
+
 class Files(unittest.TestCase):
     files = []
 
