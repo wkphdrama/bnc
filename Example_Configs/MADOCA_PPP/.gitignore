@@ -1,0 +1,8 @@
+# files unpacked or written by run.sh
+Input/*.obs
+Input/*.rnx
+Input/*.ssr
+Input/*.atx
+Input/*.rtcm3
+Output/bnc_run.log*
+Output/MIZU00JPN_*_01S.ppp
