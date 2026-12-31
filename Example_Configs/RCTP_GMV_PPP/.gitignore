@@ -1,0 +1,4 @@
+/Input/*
+!/Input/RCTP.CRD
+/Output/*
+!/Output/.gitkeep
